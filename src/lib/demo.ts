@@ -1,0 +1,87 @@
+import "server-only";
+import { hashPin } from "./auth";
+import { DEFAULT_RULES } from "./defaults";
+import { valueKey, type SwapRules } from "./quote";
+import { getStore } from "./store";
+import type { NewStock, Shop } from "./types";
+
+// A made-up Asaba gadget shop so the app can be tried without signing up.
+// Prices are sample figures. Swap them for a real vendor's numbers before the demo.
+export const DEMO_SLUG = "nnebisi-gadget-hub";
+export const DEMO_PIN = "2468";
+
+const values: [string, number, number][] = [
+  ["iphone-xr", 64, 150_000],
+  ["iphone-xr", 128, 170_000],
+  ["iphone-11", 64, 210_000],
+  ["iphone-11", 128, 240_000],
+  ["iphone-11-pro-max", 64, 280_000],
+  ["iphone-11-pro-max", 256, 320_000],
+  ["iphone-12", 64, 280_000],
+  ["iphone-12", 128, 310_000],
+  ["iphone-12-pro-max", 128, 450_000],
+  ["iphone-12-pro-max", 256, 490_000],
+  ["iphone-13", 128, 420_000],
+  ["iphone-13-pro", 128, 520_000],
+  ["iphone-13-pro-max", 128, 620_000],
+  ["iphone-13-pro-max", 256, 660_000],
+  ["iphone-14-pro-max", 128, 820_000],
+  ["iphone-14-pro-max", 256, 870_000],
+  ["iphone-15-pro-max", 256, 1_150_000],
+  ["galaxy-s21-ultra", 256, 320_000],
+  ["galaxy-s22-ultra", 256, 450_000],
+  ["galaxy-s23-ultra", 256, 600_000],
+  ["tecno-camon-20-pro", 256, 150_000],
+  ["infinix-note-30", 256, 110_000],
+];
+
+export const DEMO_RULES: SwapRules = {
+  ...DEFAULT_RULES,
+  values: Object.fromEntries(values.map(([m, s, v]) => [valueKey(m, s), v])),
+};
+
+const stock: Omit<NewStock, "shopId">[] = [
+  { modelId: "iphone-16-pro-max", storageGb: 256, colour: "Desert Titanium", grade: "new", batteryHealth: 100, price: 2_350_000, photoUrl: null, note: "Sealed, 1 year Apple warranty", status: "available" },
+  { modelId: "iphone-15-pro-max", storageGb: 256, colour: "Natural Titanium", grade: "uk_used", batteryHealth: 94, price: 1_650_000, photoUrl: null, note: "No scratches, with box", status: "available" },
+  { modelId: "iphone-14-pro-max", storageGb: 256, colour: "Deep Purple", grade: "uk_used", batteryHealth: 90, price: 1_250_000, photoUrl: null, note: "", status: "available" },
+  { modelId: "galaxy-s24-ultra", storageGb: 256, colour: "Titanium Gray", grade: "uk_used", batteryHealth: null, price: 1_280_000, photoUrl: null, note: "With S Pen", status: "available" },
+  { modelId: "iphone-13-pro-max", storageGb: 256, colour: "Sierra Blue", grade: "uk_used", batteryHealth: 86, price: 950_000, photoUrl: null, note: "", status: "available" },
+  { modelId: "galaxy-s23-ultra", storageGb: 256, colour: "Phantom Black", grade: "uk_used", batteryHealth: null, price: 880_000, photoUrl: null, note: "", status: "available" },
+  { modelId: "iphone-13", storageGb: 128, colour: "Midnight", grade: "uk_used", batteryHealth: 88, price: 620_000, photoUrl: null, note: "Face ID works, clean body", status: "available" },
+  { modelId: "iphone-12", storageGb: 128, colour: "Blue", grade: "uk_used", batteryHealth: 85, price: 420_000, photoUrl: null, note: "", status: "available" },
+  { modelId: "tecno-camon-30-pro", storageGb: 512, colour: "Basaltic Dark", grade: "new", batteryHealth: 100, price: 560_000, photoUrl: null, note: "Sealed", status: "available" },
+];
+
+let pending: Promise<Shop> | null = null;
+
+export function ensureDemoShop(): Promise<Shop> {
+  pending ??= (async () => {
+    const store = getStore();
+    const existing = await store.getShopBySlug(DEMO_SLUG);
+    if (existing) return existing;
+    let shop: Shop;
+    try {
+      shop = await store.createShop({
+        slug: DEMO_SLUG,
+        name: "Nnebisi Gadget Hub",
+        whatsapp: process.env.DEMO_WHATSAPP || "2348000000000",
+        address: "Shop 12, Nnebisi Road, Asaba",
+        city: "Asaba",
+        hours: "Mon to Sat, 9am to 7pm",
+        mapUrl: "https://www.google.com/maps/search/?api=1&query=Nnebisi+Road+Asaba",
+        quoteValidHours: 48,
+        pinHash: hashPin(DEMO_PIN),
+        rules: DEMO_RULES,
+      });
+    } catch (e) {
+      const again = await store.getShopBySlug(DEMO_SLUG);
+      if (again) return again;
+      throw e;
+    }
+    for (const s of stock) await store.createStock({ ...s, shopId: shop.id });
+    return shop;
+  })().finally(() => {
+    pending = null;
+  });
+  return pending;
+}
