@@ -1,0 +1,119 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { PhoneArt } from "@/components/phone-art";
+import { Chip, Footer, waLink, WhatsAppIcon } from "@/components/ui";
+import { getPhone, storageLabel } from "@/lib/phones";
+import { formatNaira } from "@/lib/quote";
+import { getStore } from "@/lib/store";
+import { GRADE_LABELS } from "@/lib/types";
+
+type Props = { params: Promise<{ slug: string; stockId: string }> };
+
+async function load(slug: string, stockId: string) {
+  const store = getStore();
+  const shop = await store.getShopBySlug(slug);
+  if (!shop) return null;
+  const item = await store.getStock(stockId);
+  if (!item || item.shopId !== shop.id) return null;
+  return { shop, item, model: getPhone(item.modelId) };
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug, stockId } = await params;
+  const d = await load(slug, stockId);
+  if (!d?.model) return {};
+  return { title: `${d.model.name} ${storageLabel(d.item.storageGb)} at ${d.shop.name}` };
+}
+
+export default async function PhonePage({ params }: Props) {
+  const { slug, stockId } = await params;
+  const d = await load(slug, stockId);
+  if (!d || !d.model) notFound();
+  const { shop, item, model } = d;
+  const sold = item.status !== "available";
+
+  const specs: [string, string][] = [
+    ["Storage", storageLabel(item.storageGb)],
+    ["Colour", item.colour || "Ask the shop"],
+    ["Condition", GRADE_LABELS[item.grade]],
+    ["Battery health", item.grade === "new" ? "New" : item.batteryHealth ? `${item.batteryHealth}%` : "Checked at shop"],
+    ["Screen", model.display],
+    ["Chip", model.chip],
+    ["Main camera", `${model.mainCameraMp}MP, ${model.lenses} ${model.lenses === 1 ? "lens" : "lenses"}`],
+    ["Battery size", model.batteryMah ? `${model.batteryMah.toLocaleString("en-NG")} mAh` : "Not published"],
+    ["RAM", `${model.ramGb}GB`],
+    ["5G", model.fiveG ? "Yes" : "No"],
+    ["Unlock", model.biometric === "face" ? "Face ID" : "Fingerprint"],
+    ["Released", String(model.year)],
+  ];
+
+  return (
+    <main className="mx-auto max-w-md">
+      <header className="flex items-center gap-3 px-5 py-3">
+        <Link href={`/s/${shop.slug}`} className="grid size-10 place-items-center rounded-full border border-line bg-card" aria-label="Back to shop">
+          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18l-6-6 6-6" /></svg>
+        </Link>
+        <span className="truncate text-sm font-medium text-muted">{shop.name}</span>
+      </header>
+
+      <section className="px-5">
+        <div className="relative grid h-72 place-items-center overflow-hidden rounded-[2rem] bg-card">
+          <div className="absolute size-56 rounded-full bg-lime/40 blur-2xl" />
+          <PhoneArt modelId={item.modelId} colour={item.colour} className="relative h-56 drop-shadow-xl" />
+          <span className="absolute left-4 top-4">
+            <Chip tone={item.grade === "new" ? "lime" : "dark"}>{GRADE_LABELS[item.grade]}</Chip>
+          </span>
+          {sold && (
+            <span className="absolute right-4 top-4">
+              <Chip tone="warn">Sold</Chip>
+            </span>
+          )}
+        </div>
+        <h1 className="mt-5 font-display text-3xl font-extrabold tracking-tight">{model.name}</h1>
+        <p className="text-sm text-muted">
+          {storageLabel(item.storageGb)} · {item.colour}
+        </p>
+        <p className="num mt-3 text-3xl font-bold">{formatNaira(item.price)}</p>
+        {item.note && <p className="mt-3 rounded-2xl bg-card px-4 py-3 text-sm">{item.note}</p>}
+      </section>
+
+      <section className="mt-6 px-5">
+        <h2 className="mb-2 font-display text-base font-bold">Specs</h2>
+        <dl className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-card">
+          {specs.map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-4 px-4 py-3 text-sm">
+              <dt className="text-muted">{k}</dt>
+              <dd className="text-right font-medium">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <Footer />
+
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 backdrop-blur">
+        <div className="mx-auto flex max-w-md gap-2 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+          <a
+            href={waLink(shop.whatsapp, `Hi ${shop.name}, is the ${model.name} ${storageLabel(item.storageGb)} (${item.colour}) for ${formatNaira(item.price)} still available?`)}
+            className="grid size-14 shrink-0 place-items-center rounded-2xl border border-line bg-card text-brand"
+            aria-label="Ask the shop on WhatsApp"
+          >
+            <WhatsAppIcon className="size-6" />
+          </a>
+          {sold ? (
+            <span className="flex h-14 flex-1 items-center justify-center rounded-2xl bg-line font-semibold text-muted">This phone has been sold</span>
+          ) : (
+            <Link
+              href={`/s/${shop.slug}/${item.id}/swap`}
+              className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-ink font-semibold text-white transition active:scale-[0.98]"
+            >
+              Swap my phone for this
+              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 7h11l-3-3M17 17H6l3 3" /></svg>
+            </Link>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}
