@@ -1,5 +1,7 @@
 # SwapDesk: the swap desk for the gadget vendor on Instagram
 
+Zura Hack Beta Edition, Fintech and payments track. All code was written during the hackathon, starting Dec 11, 2026.
+
 ## The problem
 
 Most phone upgrades in Nigeria are swaps. You bring your old iPhone 11, add money, and leave with an iPhone 13. The deal starts in a vendor's Instagram or WhatsApp DMs, and it goes like this:
@@ -38,4 +40,4 @@ Next.js 16 with server actions, React 19, TypeScript, Tailwind CSS v4, Supabase 
 
 ## Tools and credits
 
-Next.js, React, Tailwind CSS, Supabase, Vitest, Vercel, Inter and Bricolage Grotesque fonts (SIL Open Font License). Written with help from Claude Code.
+Next.js, React, Tailwind CSS, Supabase (supabase-js), Vitest, Vercel, Playwright for screen tests, Inter and Bricolage Grotesque fonts (SIL Open Font License). Written with help from Claude Code.
