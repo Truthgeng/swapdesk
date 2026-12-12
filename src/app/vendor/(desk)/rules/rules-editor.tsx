@@ -3,12 +3,12 @@
 import { useMemo, useState, useTransition } from "react";
 import { inputCls } from "@/components/form";
 import { GROUPS, PHONES, groupOf, storageLabel } from "@/lib/phones";
-import { DEDUCTION_KEYS, DEDUCTION_LABELS, formatNaira, valueKey, type Deduction, type SwapRules } from "@/lib/quote";
+import { DEDUCTION_KEYS, DEDUCTION_LABELS, cashSettings, formatNaira, valueKey, type Deduction, type SwapRules } from "@/lib/quote";
 import { saveRules } from "../../actions";
 
 const digits = (s: string) => s.replace(/[^\d]/g, "");
 
-export function RulesEditor({ initial }: { initial: SwapRules }) {
+export function RulesEditor({ initial, initialQuery = "" }: { initial: SwapRules; initialQuery?: string }) {
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(Object.entries(initial.values).map(([k, v]) => [k, String(v)])),
   );
@@ -16,7 +16,9 @@ export function RulesEditor({ initial }: { initial: SwapRules }) {
   const [floor, setFloor] = useState(String(initial.floorPercent));
   const [roundTo, setRoundTo] = useState(initial.roundTo);
   const [brand, setBrand] = useState<string>("All");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
+  const [buysForCash, setBuysForCash] = useState(() => cashSettings(initial).on);
+  const [cashPercent, setCashPercent] = useState(() => String(cashSettings(initial).percent));
   const [onlyPriced, setOnlyPriced] = useState(() => Object.keys(initial.values).length > 0);
   const [msg, setMsg] = useState<{ error?: string; ok?: string }>();
   const [dirty, setDirty] = useState(false);
@@ -50,6 +52,8 @@ export function RulesEditor({ initial }: { initial: SwapRules }) {
       deductions,
       floorPercent: Number(floor) || 0,
       roundTo,
+      buysForCash,
+      cashPercent: Number(cashPercent) || 90,
     };
     start(async () => {
       const r = await saveRules(rules);
@@ -180,6 +184,32 @@ export function RulesEditor({ initial }: { initial: SwapRules }) {
             ))}
           </select>
         </label>
+      </section>
+
+      <section className="mt-6 rounded-3xl glass p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-semibold">Cash offers</h2>
+            <p className="text-xs text-muted">Let people sell you a device outright, not only swap it.</p>
+          </div>
+          <label className="flex shrink-0 items-center gap-2 text-xs font-semibold">
+            <input type="checkbox" checked={buysForCash} onChange={(e) => { setBuysForCash(e.target.checked); touch(); }} className="size-4 accent-[var(--color-brand)]" />
+            {buysForCash ? "On" : "Off"}
+          </label>
+        </div>
+        {buysForCash && (
+          <label className="mt-3 flex items-center gap-2 text-sm">
+            <span className="flex-1">Pay this % of the swap value</span>
+            <input
+              inputMode="numeric"
+              value={cashPercent}
+              onChange={(e) => { setCashPercent(digits(e.target.value).slice(0, 3)); touch(); }}
+              aria-label="Cash offer percent"
+              className="num w-16 rounded-xl border border-line bg-paper px-2 py-1.5 text-right text-sm font-semibold outline-none focus:border-ink"
+            />
+            <span className="font-semibold">%</span>
+          </label>
+        )}
       </section>
 
       <div className="fixed inset-x-0 bottom-[68px] z-10 px-5 pb-3">

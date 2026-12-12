@@ -31,7 +31,7 @@ export function ShopBadge({ name, city, hours }: { name: string; city: string; h
     .join("")
     .toUpperCase();
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex min-w-0 items-center gap-3">
       <div className="grid size-11 shrink-0 place-items-center rounded-2xl border border-lime/25 bg-raised font-display text-base font-bold text-lime">{initials}</div>
       <div className="min-w-0">
         <div className="truncate font-display text-lg font-bold leading-tight">{name}</div>

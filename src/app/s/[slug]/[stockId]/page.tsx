@@ -7,6 +7,11 @@ import { batteryText, biometricName, cameraText, deviceWord, getPhone, kindOf, s
 import { formatNaira } from "@/lib/quote";
 import { getStore } from "@/lib/store";
 import { GRADE_LABELS } from "@/lib/types";
+import { LangToggle } from "@/components/lang-toggle";
+import { ShareCard } from "@/components/share-card";
+import { getLang } from "@/lib/lang";
+import { dict } from "@/lib/i18n";
+import { siteUrl } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string; stockId: string }> };
 
@@ -32,6 +37,9 @@ export default async function PhonePage({ params }: Props) {
   if (!d || !d.model) notFound();
   const { shop, item, model } = d;
   const sold = item.status !== "available";
+  const lang = await getLang();
+  const t = dict(lang);
+  const pageUrl = `${await siteUrl()}/s/${shop.slug}/${item.id}`;
 
   const specs: [string, string][] = [
     ["Storage", storageLabel(item.storageGb)],
@@ -51,10 +59,11 @@ export default async function PhonePage({ params }: Props) {
   return (
     <main className="mx-auto max-w-md">
       <header className="flex items-center gap-3 px-5 py-3">
-        <Link href={`/s/${shop.slug}`} className="grid size-10 place-items-center rounded-full border border-line bg-card" aria-label="Back to shop">
+        <Link href={`/s/${shop.slug}`} className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-card" aria-label={t.backToShop}>
           <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18l-6-6 6-6" /></svg>
         </Link>
-        <span className="truncate text-sm font-medium text-muted">{shop.name}</span>
+        <span className="min-w-0 flex-1 truncate text-sm font-medium text-muted">{shop.name}</span>
+        <LangToggle lang={lang} />
       </header>
 
       <section className="px-5">
@@ -66,11 +75,20 @@ export default async function PhonePage({ params }: Props) {
           </span>
           {sold && (
             <span className="absolute right-4 top-4">
-              <Chip tone="warn">Sold</Chip>
+              <Chip tone="warn">{t.sold}</Chip>
             </span>
           )}
         </div>
-        <h1 className="mt-5 font-display text-3xl font-extrabold tracking-tight">{model.name}</h1>
+        <div className="mt-5 flex items-start justify-between gap-3">
+          <h1 className="font-display text-3xl font-extrabold tracking-tight">{model.name}</h1>
+          <ShareCard
+            cardUrl={`/s/${shop.slug}/${item.id}/card`}
+            pageUrl={pageUrl}
+            title={`${model.name} ${storageLabel(item.storageGb)} at ${shop.name}`}
+            label={t.share}
+            className="mt-1 flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
+          />
+        </div>
         <p className="text-sm text-muted">
           {storageLabel(item.storageGb)} · {item.colour}
         </p>
@@ -79,7 +97,7 @@ export default async function PhonePage({ params }: Props) {
       </section>
 
       <section className="mt-6 px-5">
-        <h2 className="mb-2 font-display text-base font-bold">Specs</h2>
+        <h2 className="mb-2 font-display text-base font-bold">{t.specs}</h2>
         <dl className="divide-y divide-line overflow-hidden rounded-3xl glass">
           {specs.map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4 px-4 py-3 text-sm">
@@ -97,18 +115,18 @@ export default async function PhonePage({ params }: Props) {
           <a
             href={waLink(shop.whatsapp, `Hi ${shop.name}, is the ${model.name} ${storageLabel(item.storageGb)} (${item.colour}) for ${formatNaira(item.price)} still available?`)}
             className="grid size-14 shrink-0 place-items-center rounded-2xl border border-line bg-card text-brand"
-            aria-label="Ask the shop on WhatsApp"
+            aria-label={t.askShop}
           >
             <WhatsAppIcon className="size-6" />
           </a>
           {sold ? (
-            <span className="flex h-14 flex-1 items-center justify-center rounded-2xl bg-line font-semibold text-muted">This {deviceWord(model)} has been sold</span>
+            <span className="flex h-14 flex-1 items-center justify-center rounded-2xl bg-line font-semibold text-muted">{t.soldBanner(deviceWord(model))}</span>
           ) : (
             <Link
               href={`/s/${shop.slug}/${item.id}/swap`}
               className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-lime font-semibold text-night transition active:scale-[0.98]"
             >
-              Swap mine for this
+              {t.swapMine}
               <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 7h11l-3-3M17 17H6l3 3" /></svg>
             </Link>
           )}

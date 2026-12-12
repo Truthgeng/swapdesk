@@ -1,14 +1,17 @@
 "use server";
 
-import { computeQuote, type BodyCondition, type CustomerPhone, type ScreenCondition } from "@/lib/quote";
+import { headers } from "next/headers";
+import { computeCashOffer, computeQuote, valueKey, type BodyCondition, type CustomerPhone, type ScreenCondition } from "@/lib/quote";
 import { getPhone } from "@/lib/phones";
 import { getStore } from "@/lib/store";
 import { quoteCode } from "@/lib/ids";
+import { checkDeviceId } from "@/lib/imei";
+import { photoToken } from "@/lib/auth";
 
 const SCREENS: ScreenCondition[] = ["perfect", "scratches", "cracked", "replaced"];
 const BODIES: BodyCondition[] = ["clean", "dents", "cracked_back"];
 
-function cleanPhone(input: unknown): CustomerPhone | null {
+function cleanPhone(input: unknown): CustomerPhone | { error: string } | null {
   if (!input || typeof input !== "object") return null;
   const p = input as Record<string, unknown>;
   const model = typeof p.modelId === "string" ? getPhone(p.modelId) : undefined;
@@ -22,6 +25,8 @@ function cleanPhone(input: unknown): CustomerPhone | null {
     batteryHealth = b;
   }
   if (!SCREENS.includes(p.screen as ScreenCondition) || !BODIES.includes(p.body as BodyCondition)) return null;
+  const id = checkDeviceId(p.imei, model);
+  if (!id.ok) return { error: id.error };
   return {
     modelId: model.id,
     storageGb,
@@ -32,28 +37,33 @@ function cleanPhone(input: unknown): CustomerPhone | null {
     accountRemoved: p.accountRemoved === true,
     repaired: p.repaired === true,
     hasBox: p.hasBox === true,
+    imei: id.value,
   };
 }
 
-export type CreateQuoteResult = { ok: true; id: string } | { ok: false; error: string };
+export type CreateQuoteResult = { ok: true; id: string; uploadToken: string } | { ok: false; error: string };
 
+// stockId null means a cash offer: the shop buys the device outright.
 export async function createQuote(input: {
   shopSlug: string;
-  stockId: string;
+  stockId: string | null;
   phone: unknown;
   customerName?: string;
 }): Promise<CreateQuoteResult> {
   const store = getStore();
   const shop = await store.getShopBySlug(String(input.shopSlug));
   if (!shop) return { ok: false, error: "This shop no longer exists." };
-  const item = await store.getStock(String(input.stockId));
-  if (!item || item.shopId !== shop.id) return { ok: false, error: "That item isn't in this shop." };
-  if (item.status !== "available") return { ok: false, error: "Sorry, that one has just been sold. Pick another one." };
+  const item = input.stockId ? await store.getStock(String(input.stockId)) : null;
+  if (input.stockId) {
+    if (!item || item.shopId !== shop.id) return { ok: false, error: "That item isn't in this shop." };
+    if (item.status !== "available") return { ok: false, error: "Sorry, that one has just been sold. Pick another one." };
+  }
 
   const phone = cleanPhone(input.phone);
   if (!phone) return { ok: false, error: "Some of your details are missing. Check the form and try again." };
+  if ("error" in phone) return { ok: false, error: phone.error };
 
-  const result = computeQuote(item.price, phone, shop.rules);
+  const result = item ? computeQuote(item.price, phone, shop.rules) : computeCashOffer(phone, shop.rules);
   if (result.status !== "ok") return { ok: false, error: result.reason };
 
   const customerName = String(input.customerName ?? "").trim().slice(0, 60);
@@ -65,26 +75,29 @@ export async function createQuote(input: {
       await store.createQuote({
         id,
         shopId: shop.id,
-        stockId: item.id,
+        stockId: item?.id ?? null,
         topUp: result.topUp,
         customerName,
         status: "sent",
         expiresAt,
         snapshot: {
           shopName: shop.name,
-          newPhone: {
-            modelId: item.modelId,
-            storageGb: item.storageGb,
-            colour: item.colour,
-            grade: item.grade,
-            batteryHealth: item.batteryHealth,
-            price: item.price,
-          },
+          kind: item ? "swap" : "sell",
+          newPhone: item
+            ? {
+                modelId: item.modelId,
+                storageGb: item.storageGb,
+                colour: item.colour,
+                grade: item.grade,
+                batteryHealth: item.batteryHealth,
+                price: item.price,
+              }
+            : null,
           customerPhone: phone,
           result,
         },
       });
-      return { ok: true, id };
+      return { ok: true, id, uploadToken: photoToken(id) };
     } catch (e) {
       if (e instanceof Error && e.message === "duplicate") continue;
       console.error(e);
@@ -92,4 +105,35 @@ export async function createQuote(input: {
     }
   }
   return { ok: false, error: "We couldn't save your quote. Please try again." };
+}
+
+// A customer wanted to bring in a model this shop has no price for. The shop sees
+// these on its desk, so it knows which prices to add.
+const askLog = new Map<string, number[]>();
+
+export async function recordDemand(input: {
+  shopSlug: string;
+  modelId?: string | null;
+  storageGb?: number | null;
+  text?: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  const ip = ((await headers()).get("x-forwarded-for") ?? "local").split(",")[0].trim();
+  const now = Date.now();
+  const recent = (askLog.get(ip) ?? []).filter((t) => now - t < 3_600_000);
+  if (recent.length >= 10) return { ok: false, error: "Too many requests. Message the shop on WhatsApp instead." };
+
+  const shop = await getStore().getShopBySlug(String(input.shopSlug));
+  if (!shop) return { ok: false, error: "This shop no longer exists." };
+  const model = input.modelId ? getPhone(String(input.modelId)) : undefined;
+  const storage = model && model.storages.includes(Number(input.storageGb)) ? Number(input.storageGb) : null;
+  const text = String(input.text ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
+  if (!model && text.length < 2) return { ok: false, error: "Tell us the model." };
+  // Already priced? Then there's nothing to ask for.
+  if (model && storage && shop.rules.values[valueKey(model.id, storage)] > 0) {
+    return { ok: false, error: "The shop already takes that one. Pick it from the list." };
+  }
+  recent.push(now);
+  askLog.set(ip, recent);
+  await getStore().recordDemand({ shopId: shop.id, modelId: model?.id ?? null, storageGb: storage, text: model ? model.name : text });
+  return { ok: true };
 }

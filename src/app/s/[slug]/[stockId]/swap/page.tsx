@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getPhone } from "@/lib/phones";
 import { getStore } from "@/lib/store";
+import { getLang } from "@/lib/lang";
 import { SwapFlow } from "./swap-flow";
 
 type Props = { params: Promise<{ slug: string; stockId: string }> };
@@ -30,6 +31,7 @@ export default async function SwapPage({ params }: Props) {
         sold: item.status !== "available",
       }}
       rules={shop.rules}
+      lang={await getLang()}
     />
   );
 }

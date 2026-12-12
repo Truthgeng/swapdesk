@@ -1,6 +1,7 @@
 // Supabase store. Server only: it uses the service role key.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { NewQuote, NewShop, NewStock, Quote, QuoteStatus, Shop, StockItem, Store } from "../types";
+import { randomUUID } from "crypto";
+import type { DemandAsk, NewQuote, NewShop, NewStock, Quote, QuoteSnapshot, QuoteStatus, Shop, StockItem, Store } from "../types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const shopFromRow = (r: any): Shop => ({
@@ -138,15 +139,60 @@ export class SupabaseStore implements Store {
   }
   async getQuote(id: string) {
     const r = check(await this.db.from("quotes").select("*").eq("id", id).maybeSingle());
-    return r ? quoteFromRow(r) : null;
+    return r && r.snapshot?.kind !== "ask" ? quoteFromRow(r) : null;
   }
   async listQuotes(shopId: string) {
     const rows = check(
-      await this.db.from("quotes").select("*").eq("shop_id", shopId).order("created_at", { ascending: false }).limit(200),
+      await this.db
+        .from("quotes")
+        .select("*")
+        .eq("shop_id", shopId)
+        .or("snapshot->>kind.is.null,snapshot->>kind.neq.ask")
+        .order("created_at", { ascending: false })
+        .limit(200),
     );
     return (rows ?? []).map(quoteFromRow);
   }
   async updateQuoteStatus(id: string, status: QuoteStatus) {
     check(await this.db.from("quotes").update({ status }).eq("id", id));
+  }
+  async updateQuoteSnapshot(id: string, snapshot: QuoteSnapshot) {
+    check(await this.db.from("quotes").update({ snapshot }).eq("id", id));
+  }
+
+  // Asks live in the quotes table as closed rows, so no new table is needed.
+  async recordDemand(ask: Omit<DemandAsk, "id" | "createdAt">) {
+    const now = new Date().toISOString();
+    check(
+      await this.db.from("quotes").insert({
+        id: `ask-${randomUUID()}`,
+        shop_id: ask.shopId,
+        top_up: 0,
+        status: "cancelled",
+        snapshot: { kind: "ask", modelId: ask.modelId, storageGb: ask.storageGb, text: ask.text },
+        expires_at: now,
+      }),
+    );
+  }
+  async listDemand(shopId: string) {
+    const rows = check(
+      await this.db
+        .from("quotes")
+        .select("id, shop_id, snapshot, created_at")
+        .eq("shop_id", shopId)
+        .eq("snapshot->>kind", "ask")
+        .order("created_at", { ascending: false })
+        .limit(500),
+    );
+    return (rows ?? []).map(
+      (r: any): DemandAsk => ({
+        id: r.id,
+        shopId: r.shop_id,
+        modelId: r.snapshot?.modelId ?? null,
+        storageGb: r.snapshot?.storageGb ?? null,
+        text: String(r.snapshot?.text ?? ""),
+        createdAt: r.created_at,
+      }),
+    );
   }
 }

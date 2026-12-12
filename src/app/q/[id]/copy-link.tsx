@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export function CopyLink({ link }: { link: string }) {
+export function CopyLink({ link, label = "Copy link", doneLabel = "Copied" }: { link: string; label?: string; doneLabel?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -19,7 +19,7 @@ export function CopyLink({ link }: { link: string }) {
       className="mt-3 flex w-full items-center justify-between rounded-2xl border border-line bg-card px-4 py-3 text-left text-sm"
     >
       <span className="truncate text-muted">{link.replace(/^https?:\/\//, "")}</span>
-      <span className="ml-3 shrink-0 font-semibold">{copied ? "Copied" : "Copy link"}</span>
+      <span className="ml-3 shrink-0 font-semibold">{copied ? doneLabel : label}</span>
     </button>
   );
 }

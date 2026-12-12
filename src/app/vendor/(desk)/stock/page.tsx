@@ -7,12 +7,16 @@ import { getStore } from "@/lib/store";
 import { GRADE_LABELS } from "@/lib/types";
 import { requireShop } from "@/lib/vendor";
 import { setStockStatus } from "../../actions";
+import { ShareCard } from "@/components/share-card";
+import { PriceMover } from "../rules/price-mover";
+import { siteUrl } from "@/lib/site";
 
 export default async function StockPage() {
   const shop = await requireShop();
   const stock = await getStore().listStock(shop.id, { includeSold: true });
   const available = stock.filter((s) => s.status === "available");
   const sold = stock.filter((s) => s.status === "sold");
+  const origin = await siteUrl();
 
   return (
     <main className="px-5 pt-6">
@@ -22,7 +26,12 @@ export default async function StockPage() {
           + Add item
         </Link>
       </div>
-      <p className="mt-1 text-sm text-muted">{available.length} on your shop page</p>
+      <p className="mt-1 text-sm text-muted">{available.length} on your shop page. Tap Share to post an item to your WhatsApp status.</p>
+      {available.length > 0 && (
+        <div className="mt-3">
+          <PriceMover showTarget={false} defaultTarget="stock" />
+        </div>
+      )}
 
       {stock.length === 0 && (
         <div className="mt-4 rounded-3xl border border-dashed border-line p-8 text-center text-sm text-muted">
@@ -57,6 +66,15 @@ export default async function StockPage() {
                         <div className="num mt-1 text-sm font-bold">{formatNaira(item.price)}</div>
                       </div>
                     </Link>
+                    <div className="flex shrink-0 flex-col items-end gap-1.5">
+                    {item.status === "available" && (
+                      <ShareCard
+                        cardUrl={`/s/${shop.slug}/${item.id}/card`}
+                        pageUrl={`${origin}/s/${shop.slug}/${item.id}`}
+                        title={`${m?.name ?? "Item"} ${storageLabel(item.storageGb)} at ${shop.name}`}
+                        className="flex items-center gap-1 rounded-full bg-lime px-3 py-1.5 text-xs font-semibold text-night disabled:opacity-60"
+                      />
+                    )}
                     <form action={setStockStatus}>
                       <input type="hidden" name="id" value={item.id} />
                       <input type="hidden" name="status" value={item.status === "sold" ? "available" : "sold"} />
@@ -64,6 +82,7 @@ export default async function StockPage() {
                         {item.status === "sold" ? "Put back" : "Mark sold"}
                       </button>
                     </form>
+                    </div>
                   </li>
                 );
               })}

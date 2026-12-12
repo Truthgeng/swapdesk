@@ -37,18 +37,18 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   }
   const s = quote.snapshot;
   const yours = phoneTitle(s.customerPhone.modelId, s.customerPhone.storageGb);
-  const theirs = phoneTitle(s.newPhone.modelId, s.newPhone.storageGb);
+  const theirs = s.newPhone ? phoneTitle(s.newPhone.modelId, s.newPhone.storageGb) : null;
 
   return new ImageResponse(
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#070908", backgroundImage: "radial-gradient(circle at 12% 0%, rgba(11,93,59,0.7), transparent 55%), radial-gradient(circle at 100% 100%, rgba(215,242,92,0.12), transparent 45%)", color: "#eef1e8", padding: 64, fontFamily: "Inter" }}>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 30, color: "rgba(255,255,255,0.65)" }}>
         <span>{shop.name}</span>
-        <span>Swap quote #{quote.id}</span>
+        <span>{theirs ? "Swap quote" : "Cash offer"} #{quote.id}</span>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 28, marginTop: 56, fontSize: 56, fontFamily: "Bricolage" }}>
         <span>{yours}</span>
-        <span style={{ color: "#d7f25c" }}>→</span>
-        <span>{theirs}</span>
+        {theirs && <span style={{ color: "#d7f25c" }}>→</span>}
+        {theirs && <span>{theirs}</span>}
       </div>
       <div style={{ display: "flex", flexDirection: "column", marginTop: "auto", background: "#d7f25c", color: "#0a0d0a", borderRadius: 36, padding: "32px 44px" }}>
         <span style={{ fontSize: 32 }}>{quote.topUp >= 0 ? "You pay the shop" : "The shop pays you"}</span>

@@ -6,9 +6,10 @@ import { endSession, hashPin, startSession, verifyPin } from "@/lib/auth";
 import { DEFAULT_RULES } from "@/lib/defaults";
 import { normaliseWhatsapp, slugify } from "@/lib/ids";
 import { getPhone } from "@/lib/phones";
+import { checkDeviceId } from "@/lib/imei";
 import { DEDUCTION_KEYS, valueKey, type Deduction, type DeductionKey, type SwapRules } from "@/lib/quote";
 import { getStore } from "@/lib/store";
-import type { Grade, QuoteStatus } from "@/lib/types";
+import { quoteKind, type Grade, type QuoteStatus } from "@/lib/types";
 import { requireShop } from "@/lib/vendor";
 
 export type FormState = { error?: string; ok?: string } | undefined;
@@ -163,10 +164,48 @@ export async function setQuoteStatus(f: FormData) {
   const q = await getStore().getQuote(str(f, "id"));
   const status = str(f, "status") as QuoteStatus;
   if (!q || q.shopId !== shop.id || !STATUSES.includes(status)) return;
+  if (status === "done") {
+    // The IMEI or serial of the device the customer takes home goes on the receipt.
+    let newImei: string | null = null;
+    if (quoteKind(q) === "swap" && q.snapshot.newPhone) {
+      const id = checkDeviceId(str(f, "newImei", 30), getPhone(q.snapshot.newPhone.modelId));
+      if (!id.ok) redirect(`/vendor?imeiError=${q.id}&show=${str(f, "show", 10)}`);
+      newImei = id.value;
+    }
+    await getStore().updateQuoteSnapshot(q.id, { ...q.snapshot, receipt: { newImei, doneAt: new Date().toISOString() } });
+  }
   await getStore().updateQuoteStatus(q.id, status);
   // The phone left the shop, so take it off the shop page.
   if (status === "done" && q.stockId) await getStore().updateStock(q.stockId, { status: "sold" });
   revalidatePath("/vendor", "layout");
+}
+
+// Move every swap price, every stock price, or both, by a percentage. Rounded to the nearest ₦1,000.
+export async function adjustPrices(_: FormState, f: FormData): Promise<FormState> {
+  const shop = await requireShop();
+  const pct = Number(str(f, "percent", 6));
+  const dir = str(f, "direction") === "down" ? -1 : 1;
+  const target = str(f, "target");
+  if (!Number.isFinite(pct) || pct <= 0 || pct > 50) return { error: "Enter a percent from 0.5 to 50." };
+  if (!["swap", "stock", "both"].includes(target)) return { error: "Pick which prices to move." };
+  const factor = 1 + (dir * pct) / 100;
+  const move = (n: number) => Math.max(1000, Math.round((n * factor) / 1000) * 1000);
+  const store = getStore();
+  let swaps = 0;
+  let items = 0;
+  if (target !== "stock") {
+    const values = Object.fromEntries(Object.entries(shop.rules.values).map(([k, v]) => [k, move(v)]));
+    swaps = Object.keys(values).length;
+    await store.updateShop(shop.id, { rules: { ...shop.rules, values } });
+  }
+  if (target !== "swap") {
+    const stock = await store.listStock(shop.id);
+    for (const it of stock) await store.updateStock(it.id, { price: move(it.price) });
+    items = stock.length;
+  }
+  revalidatePath("/vendor", "layout");
+  const what = [swaps ? `${swaps} swap ${swaps === 1 ? "price" : "prices"}` : "", items ? `${items} stock ${items === 1 ? "price" : "prices"}` : ""].filter(Boolean).join(" and ");
+  return { ok: what ? `Moved ${what} ${dir > 0 ? "up" : "down"} ${pct}%. Quotes already sent keep their old price.` : "There were no prices to move." };
 }
 
 export async function saveRules(input: SwapRules): Promise<{ ok: boolean; error?: string }> {
@@ -188,7 +227,9 @@ export async function saveRules(input: SwapRules): Promise<{ ok: boolean; error?
   }
   const floorPercent = Math.min(100, Math.max(0, Number(input.floorPercent) || 0));
   const roundTo = [1, 1000, 5000, 10000].includes(Number(input.roundTo)) ? Number(input.roundTo) : 5000;
-  await getStore().updateShop(shop.id, { rules: { values, deductions, floorPercent, roundTo } });
+  const buysForCash = input.buysForCash !== false;
+  const cashPercent = Math.min(100, Math.max(1, Math.round(Number(input.cashPercent) || 90)));
+  await getStore().updateShop(shop.id, { rules: { values, deductions, floorPercent, roundTo, buysForCash, cashPercent } });
   revalidatePath("/vendor/rules");
   return { ok: true };
 }

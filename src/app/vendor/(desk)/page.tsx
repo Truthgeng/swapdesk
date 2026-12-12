@@ -4,7 +4,8 @@ import { Chip } from "@/components/ui";
 import { getPhone, storageLabel } from "@/lib/phones";
 import { formatNaira } from "@/lib/quote";
 import { getStore } from "@/lib/store";
-import { isExpired, type Quote, type QuoteStatus } from "@/lib/types";
+import { isExpired, quoteKind, type DemandAsk, type Quote, type QuoteStatus } from "@/lib/types";
+import { idLabel } from "@/lib/imei";
 import { requireShop } from "@/lib/vendor";
 import { setQuoteStatus } from "../actions";
 
@@ -41,10 +42,84 @@ function StatusButton({ q, status, children, primary }: { q: Quote; status: Quot
   );
 }
 
-export default async function QuotesPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+function DoneButton({ q, show, error }: { q: Quote; show?: string; error: boolean }) {
+  const np = q.snapshot.newPhone;
+  if (quoteKind(q) === "sell" || !np) {
+    return (
+      <StatusButton q={q} status="done" primary>
+        Bought it
+      </StatusButton>
+    );
+  }
+  const label = idLabel(getPhone(np.modelId));
+  return (
+    <details className="group open:basis-full" open={error}>
+      <summary className="cursor-pointer list-none rounded-full bg-lime px-3.5 py-2 text-xs font-semibold text-night group-open:hidden">Swap done</summary>
+      <form action={setQuoteStatus} className="space-y-2">
+        <input type="hidden" name="id" value={q.id} />
+        <input type="hidden" name="status" value="done" />
+        <input type="hidden" name="show" value={show ?? ""} />
+        <label className="block text-xs font-medium text-muted" htmlFor={`imei-${q.id}`}>
+          {label} of the {getPhone(np.modelId)?.name} they take home (optional, for the receipt)
+        </label>
+        <input
+          id={`imei-${q.id}`}
+          name="newImei"
+          autoComplete="off"
+          inputMode={label === "IMEI" ? "numeric" : "text"}
+          className="num h-11 w-full rounded-2xl border border-line bg-card px-3 text-sm outline-none focus:border-ink"
+          placeholder={label === "IMEI" ? "15 digits" : "Serial number"}
+        />
+        {error && <p className="text-xs text-warn">That {label} doesn&apos;t look right. Check it, or leave it empty.</p>}
+        <button className="h-11 w-full rounded-2xl bg-lime text-sm font-semibold text-night">Confirm swap done</button>
+      </form>
+    </details>
+  );
+}
+
+const daysAgo = (n: number) => Date.now() - n * 86_400_000;
+
+// Models customers wanted to bring in that the shop has no price for, most asked first.
+function Demand({ asks }: { asks: DemandAsk[] }) {
+  const since = daysAgo(30);
+  const counts = new Map<string, { label: string; n: number; last: string; modelName: string }>();
+  for (const a of asks) {
+    if (new Date(a.createdAt).getTime() < since) continue;
+    const m = a.modelId ? getPhone(a.modelId) : undefined;
+    const label = m ? `${m.name}${a.storageGb ? ` ${storageLabel(a.storageGb)}` : ""}` : a.text;
+    const key = label.toLowerCase();
+    const c = counts.get(key);
+    if (c) c.n++;
+    else counts.set(key, { label, n: 1, last: a.createdAt, modelName: m?.name ?? a.text });
+  }
+  const top = [...counts.values()].sort((a, b) => b.n - a.n || b.last.localeCompare(a.last)).slice(0, 8);
+  if (top.length === 0) return null;
+  return (
+    <section className="mt-8">
+      <h2 className="font-display text-lg font-bold">Customers asked about</h2>
+      <p className="text-xs text-muted">Models people wanted to bring in this month that you have no price for.</p>
+      <ul className="mt-3 divide-y divide-line overflow-hidden rounded-3xl glass">
+        {top.map((c) => (
+          <li key={c.label} className="flex items-center gap-3 px-4 py-3 text-sm">
+            <span className="num grid size-8 shrink-0 place-items-center rounded-full bg-lime/15 text-xs font-bold text-lime">{c.n}×</span>
+            <div className="min-w-0 flex-1">
+              <div className="truncate font-medium">{c.label}</div>
+              <div className="text-xs text-muted">Last asked {ago(c.last)}</div>
+            </div>
+            <Link href={`/vendor/rules?q=${encodeURIComponent(c.modelName)}`} className="shrink-0 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold">
+              Add price
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export default async function QuotesPage({ searchParams }: { searchParams: Promise<{ show?: string; imeiError?: string }> }) {
   const shop = await requireShop();
-  const { show } = await searchParams;
-  const all = await getStore().listQuotes(shop.id);
+  const { show, imeiError } = await searchParams;
+  const [all, asks] = await Promise.all([getStore().listQuotes(shop.id), getStore().listDemand(shop.id)]);
   const state = (q: Quote) => (isExpired(q) ? "expired" : q.status);
   const open = all.filter((q) => state(q) === "sent" || state(q) === "came_in");
   const list = show === "all" ? all : open;
@@ -85,24 +160,29 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
         <ul className="mt-4 space-y-3">
           {list.map((q) => {
             const s = state(q);
+            const np = q.snapshot.newPhone;
             const mine = getPhone(q.snapshot.customerPhone.modelId);
-            const want = getPhone(q.snapshot.newPhone.modelId);
+            const want = np ? getPhone(np.modelId) : undefined;
             return (
               <li key={q.id} className="rounded-3xl glass p-4">
                 <div className="flex items-start gap-3">
                   <div className="flex shrink-0 items-end">
                     <PhoneArt modelId={q.snapshot.customerPhone.modelId} colour="" className="h-12" decorative />
-                    <PhoneArt modelId={q.snapshot.newPhone.modelId} colour={q.snapshot.newPhone.colour} className="-ml-2 h-14" decorative />
+                    {np && <PhoneArt modelId={np.modelId} colour={np.colour} className="-ml-2 h-14" decorative />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <Link href={`/q/${q.id}`} className="num text-sm font-bold underline-offset-2 hover:underline">
                         #{q.id}
                       </Link>
-                      <Chip tone={s === "came_in" ? "lime" : s === "done" ? "brand" : s === "sent" ? "plain" : "warn"}>{LABEL[s]}</Chip>
+                      <span className="flex items-center gap-1.5">
+                        {!np && <Chip tone="plain">Cash</Chip>}
+                        <Chip tone={s === "came_in" ? "lime" : s === "done" ? "brand" : s === "sent" ? "plain" : "warn"}>{!np && s === "done" ? "Bought" : LABEL[s]}</Chip>
+                      </span>
                     </div>
                     <div className="mt-1 truncate text-sm">
-                      {q.customerName || "Customer"}: {mine?.name} {storageLabel(q.snapshot.customerPhone.storageGb)} for {want?.name}
+                      {q.customerName || "Customer"}: {mine?.name} {storageLabel(q.snapshot.customerPhone.storageGb)}
+                      {want ? ` for ${want.name}` : ", selling"}
                     </div>
                     <div className="mt-0.5 flex items-baseline justify-between text-xs text-muted">
                       <span>{ago(q.createdAt)}</span>
@@ -110,15 +190,28 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
                         {q.topUp >= 0 ? formatNaira(q.topUp) : `You pay ${formatNaira(-q.topUp)}`}
                       </span>
                     </div>
+                    {((q.snapshot.photos ?? 0) > 0 || q.snapshot.customerPhone.imei || s === "done") && (
+                      <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                        {(q.snapshot.photos ?? 0) > 0 && (
+                          <Link href={`/q/${q.id}`} className="font-medium text-brand underline-offset-2 hover:underline">
+                            {q.snapshot.photos} {q.snapshot.photos === 1 ? "photo" : "photos"}
+                          </Link>
+                        )}
+                        {q.snapshot.customerPhone.imei && <span className="num text-muted">{idLabel(mine)} {q.snapshot.customerPhone.imei}</span>}
+                        {s === "done" && (
+                          <Link href={`/q/${q.id}/receipt`} className="font-medium text-brand underline-offset-2 hover:underline">
+                            Receipt
+                          </Link>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
                 {(s === "sent" || s === "came_in") && (
                   <div className="mt-3 flex flex-wrap justify-end gap-2 border-t border-line pt-3">
                     <StatusButton q={q} status="cancelled">Cancel</StatusButton>
                     {s === "sent" && <StatusButton q={q} status="came_in">Customer is here</StatusButton>}
-                    <StatusButton q={q} status="done" primary>
-                      Swap done
-                    </StatusButton>
+                    <DoneButton q={q} show={show} error={imeiError === q.id} />
                   </div>
                 )}
               </li>
@@ -126,6 +219,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
           })}
         </ul>
       )}
+      <Demand asks={asks} />
     </main>
   );
 }

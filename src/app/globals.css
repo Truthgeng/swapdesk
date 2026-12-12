@@ -107,3 +107,18 @@ input[type="number"] {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Receipts and the shop poster print on plain white paper. */
+@media print {
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  body::before,
+  body::after {
+    display: none !important;
+  }
+  @page {
+    margin: 12mm;
+  }
+}

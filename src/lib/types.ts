@@ -41,11 +41,31 @@ export type StockItem = {
 
 export type QuoteStatus = "sent" | "came_in" | "done" | "cancelled";
 
+export type NewPhoneSnapshot = Pick<StockItem, "modelId" | "storageGb" | "colour" | "grade" | "batteryHealth" | "price">;
+
+// "swap": trade in for a stock item. "sell": the shop buys the device for cash.
+export type QuoteKind = "swap" | "sell";
+
 export type QuoteSnapshot = {
   shopName: string;
-  newPhone: Pick<StockItem, "modelId" | "storageGb" | "colour" | "grade" | "batteryHealth" | "price">;
+  kind?: QuoteKind; // missing on quotes made before cash offers, which are all swaps
+  newPhone: NewPhoneSnapshot | null; // null for a cash offer
   customerPhone: CustomerPhone;
   result: Extract<QuoteResult, { status: "ok" }>;
+  photos?: number; // how many photos the customer added
+  receipt?: { newImei: string | null; doneAt: string };
+};
+
+export const quoteKind = (q: Pick<Quote, "snapshot">): QuoteKind => q.snapshot.kind ?? "swap";
+
+// A model a customer wanted to bring in that the shop has no price for.
+export type DemandAsk = {
+  id: string;
+  shopId: string;
+  modelId: string | null; // null when they typed a model we don't list
+  storageGb: number | null;
+  text: string; // what they typed, or the model name
+  createdAt: string;
 };
 
 export type Quote = {
@@ -80,6 +100,10 @@ export interface Store {
   getQuote(id: string): Promise<Quote | null>;
   listQuotes(shopId: string): Promise<Quote[]>;
   updateQuoteStatus(id: string, status: QuoteStatus): Promise<void>;
+  updateQuoteSnapshot(id: string, snapshot: QuoteSnapshot): Promise<void>;
+
+  recordDemand(ask: Omit<DemandAsk, "id" | "createdAt">): Promise<void>;
+  listDemand(shopId: string): Promise<DemandAsk[]>;
 }
 
 export function isExpired(q: Quote, now = Date.now()): boolean {

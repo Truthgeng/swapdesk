@@ -17,6 +17,7 @@ export type CustomerPhone = {
   accountRemoved: boolean; // iCloud or Google account signed out
   repaired: boolean; // opened or repaired before
   hasBox: boolean;
+  imei?: string | null; // IMEI for a phone, serial number for an iPad or Mac (optional)
 };
 
 export const DEDUCTION_KEYS = [
@@ -64,11 +65,18 @@ export type SwapRules = {
   deductions: Partial<Record<DeductionKey, Deduction>>;
   floorPercent: number; // a phone is never valued below this % of its clean price
   roundTo: number; // phone value is rounded down to this step, e.g. 5000
+  buysForCash?: boolean; // missing means yes
+  cashPercent?: number; // a cash offer pays this % of the swap value; missing means 90
 };
+
+export const cashSettings = (rules: SwapRules) => ({
+  on: rules.buysForCash !== false,
+  percent: Math.min(100, Math.max(1, Math.round(rules.cashPercent ?? 90))),
+});
 
 export const valueKey = (modelId: string, storageGb: number) => `${modelId}:${storageGb}`;
 
-export type QuoteLine = { key: DeductionKey | "floor"; label: string; amount: number };
+export type QuoteLine = { key: DeductionKey | "floor" | "cash"; label: string; amount: number };
 
 export type QuoteResult =
   | {
@@ -152,6 +160,22 @@ export function computeQuote(newPrice: number, phone: CustomerPhone, rules: Swap
     topUp: newPrice - value,
     notes,
   };
+}
+
+// The shop buys the device outright. Same checks and deductions as a swap, then the
+// shop's cash percentage, because most shops pay less in cash than in swap credit.
+export function computeCashOffer(phone: CustomerPhone, rules: SwapRules): QuoteResult {
+  const cash = cashSettings(rules);
+  if (!cash.on) return { status: "not_buying", reason: "This shop only takes devices in swaps right now." };
+  const r = computeQuote(0, phone, rules);
+  if (r.status !== "ok") return r;
+  const step = Math.max(1, rules.roundTo);
+  const value = Math.floor((r.tradeInValue * cash.percent) / 100 / step) * step;
+  const lines = [...r.lines];
+  if (value < r.tradeInValue) {
+    lines.push({ key: "cash", label: `Cash offer is ${cash.percent}% of the swap value`, amount: r.tradeInValue - value });
+  }
+  return { ...r, lines, tradeInValue: value, newPrice: 0, topUp: -value };
 }
 
 const naira = new Intl.NumberFormat("en-NG", { maximumFractionDigits: 0 });

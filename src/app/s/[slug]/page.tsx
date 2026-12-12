@@ -4,7 +4,10 @@ import type { Metadata } from "next";
 import { PhoneArt } from "@/components/phone-art";
 import { Chip, Footer, ShopBadge, waLink, WhatsAppIcon } from "@/components/ui";
 import { getPhone, storageLabel } from "@/lib/phones";
-import { formatNaira } from "@/lib/quote";
+import { cashSettings, formatNaira } from "@/lib/quote";
+import { LangToggle } from "@/components/lang-toggle";
+import { getLang } from "@/lib/lang";
+import { dict } from "@/lib/i18n";
 import { getStore } from "@/lib/store";
 import { ensureDemoShop, DEMO_SLUG } from "@/lib/demo";
 import { GRADE_LABELS } from "@/lib/types";
@@ -30,11 +33,16 @@ export default async function ShopPage({ params }: Props) {
   const shop = await load(slug);
   if (!shop) notFound();
   const stock = await getStore().listStock(shop.id);
+  const lang = await getLang();
+  const t = dict(lang);
+  const sells = cashSettings(shop.rules).on && Object.values(shop.rules.values).some((v) => v > 0);
 
   return (
     <main className="mx-auto max-w-md">
       <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-paper/90 px-5 py-3 backdrop-blur">
         <ShopBadge name={shop.name} city={shop.city} hours={shop.hours} />
+        <div className="flex shrink-0 items-center gap-2">
+        <LangToggle lang={lang} />
         <a
           href={waLink(shop.whatsapp, `Hi ${shop.name}, I have a question about an item in your shop.`)}
           className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-night"
@@ -42,27 +50,26 @@ export default async function ShopPage({ params }: Props) {
         >
           <WhatsAppIcon />
         </a>
+        </div>
       </header>
 
       <section className="px-5 pb-4 pt-6">
         <h1 className="font-display text-[2rem] font-extrabold leading-[1.05] tracking-tight">
-          Swap your gadget.
+          {t.shopTitle1}
           <br />
-          <span className="text-muted">Know the top-up before you leave home.</span>
+          <span className="text-muted">{t.shopTitle2}</span>
         </h1>
-        <p className="mt-3 text-sm text-muted">
-          Pick what you want below, tell us about yours, and get a fixed quote you can bring to the shop.
-        </p>
+        <p className="mt-3 text-sm text-muted">{t.shopIntro}</p>
       </section>
 
       <section className="px-5">
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="font-display text-base font-bold">In stock</h2>
-          <span className="text-xs text-muted">{stock.length} {stock.length === 1 ? "item" : "items"}</span>
+          <h2 className="font-display text-base font-bold">{t.inStock}</h2>
+          <span className="text-xs text-muted">{t.items(stock.length)}</span>
         </div>
         {stock.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-line p-8 text-center text-sm text-muted">
-            Nothing in stock right now. Message the shop on WhatsApp to ask what&apos;s coming.
+            {t.nothingInStock}
           </div>
         ) : (
           <ul className="grid grid-cols-2 gap-3">
@@ -83,7 +90,7 @@ export default async function ShopPage({ params }: Props) {
                     <div className="mt-3 text-sm font-semibold leading-tight">{m?.name}</div>
                     <div className="mt-0.5 text-xs text-muted">
                       {storageLabel(item.storageGb)}
-                      {item.batteryHealth && item.grade !== "new" ? ` · ${item.batteryHealth}% battery` : ""}
+                      {item.batteryHealth && item.grade !== "new" ? ` · ${t.battery(item.batteryHealth)}` : ""}
                     </div>
                     <div className="num mt-auto pt-2 text-base font-bold">{formatNaira(item.price)}</div>
                   </Link>
@@ -94,13 +101,30 @@ export default async function ShopPage({ params }: Props) {
         )}
       </section>
 
+      {sells && (
+        <Link
+          href={`/s/${shop.slug}/sell`}
+          className="mx-5 mt-6 flex items-center gap-4 rounded-3xl border border-lime/30 bg-lime/[0.06] p-4 transition active:scale-[0.99]"
+        >
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-lime text-night">
+            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2.6" /><path d="M6.5 9.5v5M17.5 9.5v5" /></svg>
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-base font-bold">{t.sellTitle}</span>
+            <span className="block text-xs text-muted">{t.sellBody}</span>
+          </span>
+          <span className="shrink-0 text-sm font-semibold text-lime">{t.sellCta} →</span>
+        </Link>
+      )}
+
       <section className="mx-5 mt-8 glass rounded-3xl p-5">
-        <h2 className="font-display text-lg font-bold">How the swap works</h2>
+        <h2 className="font-display text-lg font-bold">{t.howTitle}</h2>
         <ol className="mt-3 space-y-2 text-sm text-muted">
-          <li><span className="font-semibold text-lime">1.</span> Pick the item you want.</li>
-          <li><span className="font-semibold text-lime">2.</span> Tell us the model and condition of yours.</li>
-          <li><span className="font-semibold text-lime">3.</span> Get your top-up and a quote link for the shop.</li>
-          <li><span className="font-semibold text-lime">4.</span> Bring yours in, pay the top-up, leave with the new one.</li>
+          {t.how.map((line, i) => (
+            <li key={i}>
+              <span className="font-semibold text-lime">{i + 1}.</span> {line}
+            </li>
+          ))}
         </ol>
         {shop.address && <p className="mt-4 text-xs text-muted">{shop.address}</p>}
       </section>

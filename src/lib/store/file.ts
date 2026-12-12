@@ -2,9 +2,9 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
-import type { NewQuote, NewShop, NewStock, Quote, QuoteStatus, Shop, StockItem, Store } from "../types";
+import type { DemandAsk, NewQuote, NewShop, NewStock, Quote, QuoteSnapshot, QuoteStatus, Shop, StockItem, Store } from "../types";
 
-type Db = { shops: Shop[]; stock: StockItem[]; quotes: Quote[] };
+type Db = { shops: Shop[]; stock: StockItem[]; quotes: Quote[]; asks?: DemandAsk[] };
 
 export class FileStore implements Store {
   private queue: Promise<unknown> = Promise.resolve();
@@ -103,5 +103,22 @@ export class FileStore implements Store {
       const q = db.quotes.find((x) => x.id === id);
       if (q) q.status = status;
     });
+  }
+  async updateQuoteSnapshot(id: string, snapshot: QuoteSnapshot) {
+    await this.mutate((db) => {
+      const q = db.quotes.find((x) => x.id === id);
+      if (q) q.snapshot = snapshot;
+    });
+  }
+
+  async recordDemand(ask: Omit<DemandAsk, "id" | "createdAt">) {
+    await this.mutate((db) => {
+      (db.asks ??= []).push({ ...ask, id: randomUUID(), createdAt: new Date().toISOString() });
+    });
+  }
+  async listDemand(shopId: string) {
+    return ((await this.read()).asks ?? [])
+      .filter((a) => a.shopId === shopId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 }

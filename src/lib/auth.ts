@@ -55,3 +55,12 @@ export async function sessionShopId(): Promise<string | null> {
   if (Number(exp) < Date.now()) return null;
   return shopId;
 }
+
+// A short-lived token that lets the browser that made a quote add photos to it.
+export function photoToken(quoteId: string): string {
+  return sign(`photos:${quoteId}`);
+}
+export function checkPhotoToken(quoteId: string, token: string): boolean {
+  const expected = photoToken(quoteId);
+  return expected.length === token.length && timingSafeEqual(Buffer.from(expected), Buffer.from(token));
+}
