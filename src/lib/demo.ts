@@ -3,6 +3,7 @@ import { hashPin } from "./auth";
 import { DEFAULT_RULES } from "./defaults";
 import { valueKey, type SwapRules } from "./quote";
 import { getStore } from "./store";
+import { normaliseWhatsapp } from "./ids";
 import type { NewStock, Shop } from "./types";
 
 // A made-up Asaba gadget shop so the app can be tried without signing up.
@@ -52,19 +53,32 @@ const stock: Omit<NewStock, "shopId">[] = [
   { modelId: "tecno-camon-30-pro", storageGb: 512, colour: "Basaltic Dark", grade: "new", batteryHealth: 100, price: 560_000, photoUrl: null, note: "Sealed", status: "available" },
 ];
 
+// Accepts 0803..., +234 803... or 234803... in the env var.
+function demoWhatsapp(): string {
+  return normaliseWhatsapp(process.env.DEMO_WHATSAPP ?? "") ?? "2348000000000";
+}
+
 let pending: Promise<Shop> | null = null;
 
 export function ensureDemoShop(): Promise<Shop> {
   pending ??= (async () => {
     const store = getStore();
     const existing = await store.getShopBySlug(DEMO_SLUG);
-    if (existing) return existing;
+    if (existing) {
+      // DEMO_WHATSAPP can be set after the sample shop was made. Keep the shop in step with it.
+      const wanted = normaliseWhatsapp(process.env.DEMO_WHATSAPP ?? "");
+      if (wanted && wanted !== existing.whatsapp) {
+        await store.updateShop(existing.id, { whatsapp: wanted });
+        return { ...existing, whatsapp: wanted };
+      }
+      return existing;
+    }
     let shop: Shop;
     try {
       shop = await store.createShop({
         slug: DEMO_SLUG,
         name: "Nnebisi Gadget Hub",
-        whatsapp: process.env.DEMO_WHATSAPP || "2348000000000",
+        whatsapp: demoWhatsapp(),
         address: "Shop 12, Nnebisi Road, Asaba",
         city: "Asaba",
         hours: "Mon to Sat, 9am to 7pm",
