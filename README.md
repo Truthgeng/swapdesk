@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SwapDesk
 
-## Getting Started
+**The swap desk for the gadget vendor on Instagram.**
 
-First, run the development server:
+In Nigeria, most phone upgrades are swaps: you bring your old phone, add money, and leave with a newer one. Today that happens in DMs. The customer sends photos, waits for "how much is your own?", the vendor guesses, the price changes at the shop, and both sides waste a trip.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+SwapDesk gives each vendor one link for their bio:
+
+1. The customer sees the phones in stock, with specs and price.
+2. They pick one and answer 8 quick questions about their own phone (model, storage, battery health, screen, body, Face ID or fingerprint, iCloud or Google account, past repairs, box).
+3. They see both phones side by side, then the top-up they pay, with every deduction explained.
+4. They get a quote link with a short code (like `#J25WCP`) that holds for 48 hours and opens on WhatsApp with a preview card.
+5. They come to the shop, pay the top-up and pick up the phone. The vendor marks the swap done.
+
+The vendor sets their own prices: what they pay for each clean model and storage, what they take off for each fault (in naira or %), the lowest they'll ever value a phone at, and how quotes round.
+
+## Try it
+
+- Customer side: open `/s/nnebisi-gadget-hub` (a sample shop in Asaba).
+- Vendor side: `/vendor/login` with shop `nnebisi-gadget-hub` and PIN `2468`.
+- New vendor: `/start` sets up a shop in two minutes.
+
+The sample shop and its prices are made-up figures for the demo.
+
+## How it's built
+
+- **Next.js 16** (App Router, server actions) with **React 19** and **TypeScript**
+- **Tailwind CSS v4**
+- **Supabase** (Postgres) for shops, stock and quotes, reached only from the server with row level security switched on. Without Supabase keys the app falls back to a local JSON file, so it runs with no setup.
+- **next/og** for the WhatsApp and X preview image of each quote
+- Vendor PINs are hashed with scrypt; logins are signed, httpOnly cookies
+- The quote maths (`src/lib/quote.ts`) is pure TypeScript, shared by the live preview in the browser and the server that saves the quote, so the number the customer sees is the number that's stored. It has unit tests (`npm test`).
+- Phone specs for 51 models popular in Nigeria live in `src/lib/phones.ts`
+
+```
+src/lib/quote.ts        quote maths (tested)
+src/lib/phones.ts       phone models and specs
+src/lib/store/          Supabase store and local file store
+supabase/schema.sql     database tables
+src/app/s/[slug]        customer shop, phone page, swap form
+src/app/q/[id]          quote page and preview image
+src/app/vendor          vendor desk
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run it locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open http://localhost:3000. Data saves to `.data/db.json`.
 
-## Learn More
+## Deploy (Vercel + Supabase)
 
-To learn more about Next.js, take a look at the following resources:
+1. Create a Supabase project. In the SQL editor, run `supabase/schema.sql`.
+2. Import this repo into Vercel.
+3. Add the variables from `.env.example` in Vercel's project settings.
+4. Deploy. The sample shop is created on its first visit.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Checks
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm test          # quote maths
+npm run typecheck
+npm run lint
+npm run build
+```
 
-## Deploy on Vercel
+## Credits
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Built during Zura Hack Beta Edition (December 2026), from an empty repo.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Next.js](https://nextjs.org), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com), [Supabase](https://supabase.com), [Vitest](https://vitest.dev), hosted on [Vercel](https://vercel.com)
+- Fonts: [Inter](https://rsms.me/inter/) and [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque), both under the SIL Open Font License
+- Written with help from [Claude Code](https://claude.com/claude-code)
