@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const shop = await load((await params).slug);
   if (!shop) return {};
   return {
-    title: `${shop.name}: swap your phone`,
-    description: `Pick a phone at ${shop.name}, ${shop.city}. Enter your own phone and see your swap top-up in naira before you leave home.`,
+    title: `${shop.name}: swap your phone, iPad or MacBook`,
+    description: `Pick a gadget at ${shop.name}, ${shop.city}. Enter your own and see your swap top-up in naira before you leave home.`,
   };
 }
 
@@ -36,7 +36,7 @@ export default async function ShopPage({ params }: Props) {
       <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-paper/90 px-5 py-3 backdrop-blur">
         <ShopBadge name={shop.name} city={shop.city} hours={shop.hours} />
         <a
-          href={waLink(shop.whatsapp, `Hi ${shop.name}, I have a question about a phone.`)}
+          href={waLink(shop.whatsapp, `Hi ${shop.name}, I have a question about an item in your shop.`)}
           className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-night"
           aria-label={`Message ${shop.name} on WhatsApp`}
         >
@@ -46,19 +46,19 @@ export default async function ShopPage({ params }: Props) {
 
       <section className="px-5 pb-4 pt-6">
         <h1 className="font-display text-[2rem] font-extrabold leading-[1.05] tracking-tight">
-          Swap your phone.
+          Swap your gadget.
           <br />
           <span className="text-muted">Know the top-up before you leave home.</span>
         </h1>
         <p className="mt-3 text-sm text-muted">
-          Pick a phone below, tell us about yours, and get a fixed quote you can bring to the shop.
+          Pick what you want below, tell us about yours, and get a fixed quote you can bring to the shop.
         </p>
       </section>
 
       <section className="px-5">
         <div className="mb-3 flex items-baseline justify-between">
           <h2 className="font-display text-base font-bold">In stock</h2>
-          <span className="text-xs text-muted">{stock.length} phones</span>
+          <span className="text-xs text-muted">{stock.length} {stock.length === 1 ? "item" : "items"}</span>
         </div>
         {stock.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-line p-8 text-center text-sm text-muted">
@@ -97,10 +97,10 @@ export default async function ShopPage({ params }: Props) {
       <section className="mx-5 mt-8 glass rounded-3xl p-5">
         <h2 className="font-display text-lg font-bold">How the swap works</h2>
         <ol className="mt-3 space-y-2 text-sm text-muted">
-          <li><span className="font-semibold text-lime">1.</span> Pick the phone you want.</li>
-          <li><span className="font-semibold text-lime">2.</span> Tell us your phone&apos;s model and condition.</li>
+          <li><span className="font-semibold text-lime">1.</span> Pick the item you want.</li>
+          <li><span className="font-semibold text-lime">2.</span> Tell us the model and condition of yours.</li>
           <li><span className="font-semibold text-lime">3.</span> Get your top-up and a quote link for the shop.</li>
-          <li><span className="font-semibold text-lime">4.</span> Bring your phone, pay the top-up, leave with the new one.</li>
+          <li><span className="font-semibold text-lime">4.</span> Bring yours in, pay the top-up, leave with the new one.</li>
         </ol>
         {shop.address && <p className="mt-4 text-xs text-muted">{shop.address}</p>}
       </section>

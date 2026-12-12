@@ -1,7 +1,8 @@
-import { getPhone } from "@/lib/phones";
+import { getPhone, kindOf } from "@/lib/phones";
 
-// Draws the back of a phone in its colour, with a camera block that matches the
-// model, so stock looks right without the vendor uploading photos.
+// Draws the back of a phone or iPad, or an open MacBook, in its colour, with a
+// camera block that matches the model, so stock looks right without the vendor
+// uploading photos.
 
 const COLOURS: [RegExp, string][] = [
   [/desert/i, "#c9a98a"],
@@ -56,6 +57,60 @@ export function PhoneArt({
   const fill = colourHex(colour);
   const dark = isDark(fill);
   const edge = dark ? "#4a4f57" : "rgba(0,0,0,0.18)";
+  const label = decorative ? { "aria-hidden": true as const } : { role: "img", "aria-label": title ?? `${m?.name ?? "Device"} in ${colour}` };
+  const kind = m ? kindOf(m) : "phone";
+  const gid = `g-${modelId}-${fill.slice(1)}`;
+
+  if (kind === "laptop") {
+    // An open laptop seen from the front: dark screen in a thin lid, coloured base.
+    return (
+      <svg viewBox="0 0 240 160" className={className} style={{ maxWidth: "100%" }} {...label}>
+        <defs>
+          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#3a4a63" />
+            <stop offset="0.55" stopColor="#151a22" />
+            <stop offset="1" stopColor="#0b0d11" />
+          </linearGradient>
+        </defs>
+        <rect x="28" y="4" width="184" height="124" rx="9" fill={fill} stroke={edge} strokeWidth="1.5" />
+        <rect x="33" y="9" width="174" height="114" rx="5" fill="#0a0b0e" />
+        <rect x="37" y="13" width="166" height="106" rx="3" fill={`url(#${gid})`} />
+        <path d="M37 13 L120 13 L70 119 L37 119 Z" fill="#fff" opacity="0.05" />
+        <rect x="111" y="9" width="18" height="5" rx="2.5" fill="#0a0b0e" />
+        <path d="M6 130 H234 L228 142 Q226 146 220 146 H20 Q14 146 12 142 Z" fill={fill} stroke={edge} strokeWidth="1.5" />
+        <path d="M100 130 H140 Q139 134 135 134 H105 Q101 134 100 130 Z" fill="#000" opacity="0.18" />
+      </svg>
+    );
+  }
+
+  if (kind === "tablet") {
+    // Back of an iPad: one lens, or a square block with two on the Pro.
+    const two = (m?.lenses ?? 1) >= 2;
+    return (
+      <svg viewBox="0 0 160 220" className={className} style={{ maxWidth: "100%" }} {...label}>
+        <defs>
+          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity={dark ? 0.1 : 0.35} />
+            <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
+            <stop offset="1" stopColor="#000" stopOpacity={0.12} />
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="156" height="216" rx="16" fill={fill} stroke={edge} strokeWidth="1.5" />
+        {two ? (
+          <g>
+            <rect x={12} y={12} width={42} height={42} rx={11} fill={dark ? "#3b4048" : "rgba(255,255,255,0.35)"} stroke={edge} />
+            <Lens cx={24} cy={24} r={8} />
+            <Lens cx={24} cy={42} r={8} />
+            <circle cx={42} cy={24} r={3} fill="#1b1d21" />
+          </g>
+        ) : (
+          <Lens cx={22} cy={22} r={9} />
+        )}
+        <rect x="2" y="2" width="156" height="216" rx="16" fill={`url(#${gid})`} />
+      </svg>
+    );
+  }
+
   const lenses = m?.lenses ?? 1;
   const brand = m?.brand ?? "Apple";
   const foldable = /fold|flip/i.test(m?.name ?? "");
@@ -126,9 +181,9 @@ export function PhoneArt({
   }
 
   return (
-    <svg viewBox="0 0 110 220" className={className} {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": title ?? `${m?.name ?? "Phone"} in ${colour}` })}>
+    <svg viewBox="0 0 110 220" className={className} {...label}>
       <defs>
-        <linearGradient id={`g-${modelId}-${fill.slice(1)}`} x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#fff" stopOpacity={dark ? 0.1 : 0.35} />
           <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
           <stop offset="1" stopColor="#000" stopOpacity={0.12} />
@@ -140,7 +195,7 @@ export function PhoneArt({
       <rect x="2" y="2" width="106" height="216" rx="18" fill={fill} stroke={edge} strokeWidth="1.5" />
       <g clipPath={`url(#c-${modelId})`}>{camera}</g>
       {foldable && <line x1="4" x2="106" y1="110" y2="110" stroke={edge} strokeWidth="1.5" />}
-      <rect x="2" y="2" width="106" height="216" rx="18" fill={`url(#g-${modelId}-${fill.slice(1)})`} />
+      <rect x="2" y="2" width="106" height="216" rx="18" fill={`url(#${gid})`} />
     </svg>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { inputCls } from "@/components/form";
-import { BRANDS, PHONES, storageLabel } from "@/lib/phones";
+import { GROUPS, PHONES, groupOf, storageLabel } from "@/lib/phones";
 import { DEDUCTION_KEYS, DEDUCTION_LABELS, formatNaira, valueKey, type Deduction, type SwapRules } from "@/lib/quote";
 import { saveRules } from "../../actions";
 
@@ -27,7 +27,7 @@ export function RulesEditor({ initial }: { initial: SwapRules }) {
     () =>
       PHONES.filter(
         (p) =>
-          (brand === "All" || p.brand === brand) &&
+          (brand === "All" || groupOf(p) === brand) &&
           p.name.toLowerCase().includes(query.toLowerCase()) &&
           (!onlyPriced || query !== "" || p.storages.some((gb) => Number(values[valueKey(p.id, gb)]) > 0)),
       ),
@@ -64,7 +64,7 @@ export function RulesEditor({ initial }: { initial: SwapRules }) {
     <div className="pb-10">
       <section className="mt-5">
         <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-          {["All", ...BRANDS].map((b) => (
+          {["All", ...GROUPS].map((b) => (
             <button
               key={b}
               type="button"
@@ -93,8 +93,8 @@ export function RulesEditor({ initial }: { initial: SwapRules }) {
                 {p.storages.map((gb) => {
                   const k = valueKey(p.id, gb);
                   return (
-                    <label key={gb} className="flex items-center gap-2 rounded-2xl border border-line bg-paper px-3 py-2">
-                      <span className="w-12 shrink-0 text-xs font-semibold text-muted">{storageLabel(gb)}</span>
+                    <label key={gb} className="flex items-center gap-1.5 rounded-2xl border border-line bg-paper px-2.5 py-2">
+                      <span className="w-10 shrink-0 text-xs font-semibold text-muted">{storageLabel(gb)}</span>
                       <span className="text-xs text-muted">₦</span>
                       <input
                         inputMode="numeric"
@@ -126,7 +126,7 @@ export function RulesEditor({ initial }: { initial: SwapRules }) {
 
       <section className="mt-8">
         <h2 className="font-display text-xl font-extrabold tracking-tight">Deductions</h2>
-        <p className="mt-1 text-sm text-muted">Taken off the clean price when the customer says their phone has this. Set 0 to ignore.</p>
+        <p className="mt-1 text-sm text-muted">Taken off the clean price when the customer says their device has this. Set 0 to ignore.</p>
         <ul className="mt-3 divide-y divide-line rounded-3xl glass">
           {DEDUCTION_KEYS.map((k) => {
             const d = deductions[k] ?? { kind: "amount", value: 0 };

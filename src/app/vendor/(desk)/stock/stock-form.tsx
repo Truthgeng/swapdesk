@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Field, FormMessage, inputCls, Submit, useFormAction } from "@/components/form";
 import { PhoneArt } from "@/components/phone-art";
-import { BRANDS, PHONES, storageLabel } from "@/lib/phones";
+import { GROUPS, PHONES, groupOf, storageLabel } from "@/lib/phones";
 import { GRADE_LABELS, type Grade, type StockItem } from "@/lib/types";
 import { saveStock } from "../../actions";
 
@@ -18,14 +18,14 @@ export function StockForm({ item }: { item?: StockItem }) {
     <form onSubmit={onSubmit} className="space-y-4">
       {item && <input type="hidden" name="id" value={item.id} />}
       <div className="grid h-40 place-items-center rounded-3xl bg-card">
-        {model ? <PhoneArt modelId={model.id} colour={colour} className="h-32 drop-shadow-md" decorative /> : <span className="text-sm text-muted">Pick a model</span>}
+        {model ? <PhoneArt modelId={model.id} colour={colour} className="h-32 drop-shadow-md" decorative /> : <span className="text-sm text-muted">Pick a phone, iPad or MacBook</span>}
       </div>
       <Field label="Model">
         <select name="modelId" required value={modelId} onChange={(e) => setModelId(e.target.value)} className={inputCls}>
           <option value="">Choose…</option>
-          {BRANDS.map((b) => (
+          {GROUPS.map((b) => (
             <optgroup key={b} label={b}>
-              {PHONES.filter((p) => p.brand === b).map((p) => (
+              {PHONES.filter((p) => groupOf(p) === b).map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
@@ -66,7 +66,7 @@ export function StockForm({ item }: { item?: StockItem }) {
       <Field label="Colour">
         <input name="colour" maxLength={40} value={colour} onChange={(e) => setColour(e.target.value)} placeholder="Midnight" className={inputCls} />
       </Field>
-      <Field label="Note for customers" hint="Optional. Shown on the phone's page.">
+      <Field label="Note for customers" hint="Optional. Shown on the item's page.">
         <input name="note" maxLength={140} defaultValue={item?.note ?? ""} placeholder="Comes with charger" className={inputCls} />
       </Field>
       <FormMessage state={state} />

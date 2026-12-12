@@ -47,11 +47,11 @@ export async function createQuote(input: {
   const shop = await store.getShopBySlug(String(input.shopSlug));
   if (!shop) return { ok: false, error: "This shop no longer exists." };
   const item = await store.getStock(String(input.stockId));
-  if (!item || item.shopId !== shop.id) return { ok: false, error: "That phone isn't in this shop." };
-  if (item.status !== "available") return { ok: false, error: "Sorry, that phone has just been sold. Pick another one." };
+  if (!item || item.shopId !== shop.id) return { ok: false, error: "That item isn't in this shop." };
+  if (item.status !== "available") return { ok: false, error: "Sorry, that one has just been sold. Pick another one." };
 
   const phone = cleanPhone(input.phone);
-  if (!phone) return { ok: false, error: "Some of your phone's details are missing. Check the form and try again." };
+  if (!phone) return { ok: false, error: "Some of your details are missing. Check the form and try again." };
 
   const result = computeQuote(item.price, phone, shop.rules);
   if (result.status !== "ok") return { ok: false, error: result.reason };

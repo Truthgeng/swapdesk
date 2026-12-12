@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PhoneArt } from "@/components/phone-art";
 import { Chip, Footer, waLink, WhatsAppIcon } from "@/components/ui";
-import { getPhone, storageLabel } from "@/lib/phones";
+import { batteryText, biometricName, cameraText, deviceWord, getPhone, kindOf, storageLabel } from "@/lib/phones";
 import { formatNaira } from "@/lib/quote";
 import { getStore } from "@/lib/store";
 import { GRADE_LABELS } from "@/lib/types";
@@ -40,11 +40,11 @@ export default async function PhonePage({ params }: Props) {
     ["Battery health", item.grade === "new" ? "New" : item.batteryHealth ? `${item.batteryHealth}%` : "Checked at shop"],
     ["Screen", model.display],
     ["Chip", model.chip],
-    ["Main camera", `${model.mainCameraMp}MP, ${model.lenses} ${model.lenses === 1 ? "lens" : "lenses"}`],
-    ["Battery size", model.batteryMah ? `${model.batteryMah.toLocaleString("en-NG")} mAh` : "Not published"],
-    ["RAM", `${model.ramGb}GB`],
-    ["5G", model.fiveG ? "Yes" : "No"],
-    ["Unlock", model.biometric === "face" ? "Face ID" : "Fingerprint"],
+    [kindOf(model) === "phone" ? "Main camera" : "Camera", cameraText(model)],
+    ["Battery size", batteryText(model)],
+    [kindOf(model) === "laptop" ? "Memory" : "RAM", `${model.ramGb}GB`],
+    ...(kindOf(model) === "phone" ? ([["5G", model.fiveG ? "Yes" : "No"]] as [string, string][]) : []),
+    ["Unlock", biometricName(model)],
     ["Released", String(model.year)],
   ];
 
@@ -102,13 +102,13 @@ export default async function PhonePage({ params }: Props) {
             <WhatsAppIcon className="size-6" />
           </a>
           {sold ? (
-            <span className="flex h-14 flex-1 items-center justify-center rounded-2xl bg-line font-semibold text-muted">This phone has been sold</span>
+            <span className="flex h-14 flex-1 items-center justify-center rounded-2xl bg-line font-semibold text-muted">This {deviceWord(model)} has been sold</span>
           ) : (
             <Link
               href={`/s/${shop.slug}/${item.id}/swap`}
               className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-lime font-semibold text-night transition active:scale-[0.98]"
             >
-              Swap my phone for this
+              Swap mine for this
               <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 7h11l-3-3M17 17H6l3 3" /></svg>
             </Link>
           )}

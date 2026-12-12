@@ -108,7 +108,7 @@ export async function saveStock(_: FormState, f: FormData): Promise<FormState> {
   const price = Math.round(Number(str(f, "price").replace(/[^\d]/g, "")));
   const batteryRaw = str(f, "batteryHealth");
   const battery = batteryRaw === "" ? null : Math.round(Number(batteryRaw));
-  if (!model) return { error: "Pick the phone model." };
+  if (!model) return { error: "Pick the model." };
   if (!model.storages.includes(storageGb)) return { error: "Pick the storage size." };
   if (!GRADES.includes(grade)) return { error: "Pick the condition." };
   if (!(price > 0)) return { error: "Enter the price in naira." };
@@ -129,7 +129,7 @@ export async function saveStock(_: FormState, f: FormData): Promise<FormState> {
   const id = str(f, "id");
   if (id) {
     const existing = await store.getStock(id);
-    if (!existing || existing.shopId !== shop.id) return { error: "That phone isn't in your stock." };
+    if (!existing || existing.shopId !== shop.id) return { error: "That item isn't in your stock." };
     await store.updateStock(id, { ...data, status: existing.status });
   } else {
     await store.createStock(data);

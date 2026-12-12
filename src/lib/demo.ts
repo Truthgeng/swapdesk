@@ -34,6 +34,14 @@ const values: [string, number, number][] = [
   ["galaxy-s23-ultra", 256, 600_000],
   ["tecno-camon-20-pro", 256, 150_000],
   ["infinix-note-30", 256, 110_000],
+  ["ipad-9", 64, 150_000],
+  ["ipad-10", 64, 230_000],
+  ["ipad-air-5", 64, 330_000],
+  ["ipad-pro-11-m2", 128, 620_000],
+  ["macbook-air-m1", 256, 480_000],
+  ["macbook-air-13-m2", 256, 650_000],
+  ["macbook-pro-13-m1", 256, 500_000],
+  ["macbook-pro-14-m1-pro", 512, 900_000],
 ];
 
 export const DEMO_RULES: SwapRules = {
@@ -51,7 +59,40 @@ const stock: Omit<NewStock, "shopId">[] = [
   { modelId: "iphone-13", storageGb: 128, colour: "Midnight", grade: "uk_used", batteryHealth: 88, price: 620_000, photoUrl: null, note: "Face ID works, clean body", status: "available" },
   { modelId: "iphone-12", storageGb: 128, colour: "Blue", grade: "uk_used", batteryHealth: 85, price: 420_000, photoUrl: null, note: "", status: "available" },
   { modelId: "tecno-camon-30-pro", storageGb: 512, colour: "Basaltic Dark", grade: "new", batteryHealth: 100, price: 560_000, photoUrl: null, note: "Sealed", status: "available" },
+  ...gadgetStock(),
 ];
+
+// iPads and MacBooks, added after the first demo shop was made.
+function gadgetStock(): Omit<NewStock, "shopId">[] {
+  return [
+    { modelId: "macbook-air-13-m3", storageGb: 256, colour: "Midnight", grade: "uk_used", batteryHealth: 96, price: 1_150_000, photoUrl: null, note: "41 battery cycles, with charger", status: "available" },
+    { modelId: "ipad-pro-11-m4", storageGb: 256, colour: "Space Black", grade: "new", batteryHealth: 100, price: 1_750_000, photoUrl: null, note: "Sealed", status: "available" },
+    { modelId: "macbook-pro-14-m3", storageGb: 512, colour: "Silver", grade: "uk_used", batteryHealth: 93, price: 1_650_000, photoUrl: null, note: "", status: "available" },
+    { modelId: "ipad-air-11-m2", storageGb: 128, colour: "Blue", grade: "uk_used", batteryHealth: 95, price: 720_000, photoUrl: null, note: "", status: "available" },
+  ];
+}
+
+// Brings a sample shop made before iPads and MacBooks were added up to date.
+// Only adds what is missing, so a vendor's own edits are kept.
+let gadgetsChecked = false;
+
+async function addGadgets(shop: Shop): Promise<Shop> {
+  if (gadgetsChecked) return shop;
+  const store = getStore();
+  const missing = Object.entries(DEMO_RULES.values).filter(([k]) => !(k in shop.rules.values));
+  let next = shop;
+  if (missing.length > 0) {
+    const rules = { ...shop.rules, values: { ...shop.rules.values, ...Object.fromEntries(missing) } };
+    await store.updateShop(shop.id, { rules });
+    next = { ...shop, rules };
+  }
+  const have = new Set((await store.listStock(shop.id, { includeSold: true })).map((i) => i.modelId));
+  if (!gadgetStock().some((g) => have.has(g.modelId))) {
+    for (const g of gadgetStock()) await store.createStock({ ...g, shopId: shop.id });
+  }
+  gadgetsChecked = true;
+  return next;
+}
 
 // Accepts 0803..., +234 803... or 234803... in the env var.
 function demoWhatsapp(): string {
@@ -67,11 +108,12 @@ export function ensureDemoShop(): Promise<Shop> {
     if (existing) {
       // DEMO_WHATSAPP can be set after the sample shop was made. Keep the shop in step with it.
       const wanted = normaliseWhatsapp(process.env.DEMO_WHATSAPP ?? "");
+      let shop = existing;
       if (wanted && wanted !== existing.whatsapp) {
         await store.updateShop(existing.id, { whatsapp: wanted });
-        return { ...existing, whatsapp: wanted };
+        shop = { ...existing, whatsapp: wanted };
       }
-      return existing;
+      return addGadgets(shop);
     }
     let shop: Shop;
     try {

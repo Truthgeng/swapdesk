@@ -1,11 +1,15 @@
-// Phones that change hands most in Nigerian gadget shops.
-// Specs are the common Nigerian variant. batteryMah is null where the maker
-// does not publish a figure.
+// Phones, iPads and MacBooks that change hands most in Nigerian gadget shops.
+// Specs are the common Nigerian variant (base RAM, Wi-Fi iPads). batteryMah is
+// null where the maker does not publish a figure; iPads and MacBooks use batteryWh.
 
-export type Biometric = "face" | "fingerprint";
+export type Biometric = "face" | "fingerprint" | "touch_id";
+export type DeviceKind = "phone" | "tablet" | "laptop";
 
 export type PhoneModel = {
   id: string;
+  kind?: DeviceKind; // phone when left out
+  cameraLabel?: string; // shown in place of the MP figure, e.g. a MacBook webcam
+  batteryWh?: number;
   brand: "Apple" | "Samsung" | "Tecno" | "Infinix" | "Xiaomi" | "Google";
   name: string;
   year: number;
@@ -86,6 +90,28 @@ export const PHONES: PhoneModel[] = [
   p({ id: "pixel-6-pro", brand: "Google", name: "Pixel 6 Pro", year: 2021, display: '6.7" OLED 120Hz', chip: "Google Tensor", mainCameraMp: 50, lenses: 3, batteryMah: 5003, ramGb: 12, storages: [128, 256], fiveG: true, biometric: "fingerprint" }),
   p({ id: "pixel-7-pro", brand: "Google", name: "Pixel 7 Pro", year: 2022, display: '6.7" OLED 120Hz', chip: "Tensor G2", mainCameraMp: 50, lenses: 3, batteryMah: 5000, ramGb: 12, storages: [128, 256, 512], fiveG: true, biometric: "fingerprint" }),
   p({ id: "pixel-8-pro", brand: "Google", name: "Pixel 8 Pro", year: 2023, display: '6.7" OLED 120Hz', chip: "Tensor G3", mainCameraMp: 50, lenses: 3, batteryMah: 5050, ramGb: 12, storages: [128, 256, 512], fiveG: true, biometric: "fingerprint" }),
+
+  // iPad (Wi-Fi models; cellular versions swap at the same value in most shops)
+  p({ id: "ipad-9", kind: "tablet", brand: "Apple", name: "iPad (9th gen)", year: 2021, display: '10.2" Retina LCD', chip: "A13 Bionic", mainCameraMp: 8, lenses: 1, batteryMah: null, batteryWh: 32.4, ramGb: 3, storages: [64, 256], fiveG: false, biometric: "touch_id" }),
+  p({ id: "ipad-10", kind: "tablet", brand: "Apple", name: "iPad (10th gen)", year: 2022, display: '10.9" Liquid Retina', chip: "A14 Bionic", mainCameraMp: 12, lenses: 1, batteryMah: null, batteryWh: 28.6, ramGb: 4, storages: [64, 256], fiveG: false, biometric: "touch_id" }),
+  p({ id: "ipad-mini-6", kind: "tablet", brand: "Apple", name: "iPad mini (6th gen)", year: 2021, display: '8.3" Liquid Retina', chip: "A15 Bionic", mainCameraMp: 12, lenses: 1, batteryMah: null, batteryWh: 19.3, ramGb: 4, storages: [64, 256], fiveG: false, biometric: "touch_id" }),
+  p({ id: "ipad-air-5", kind: "tablet", brand: "Apple", name: "iPad Air (M1)", year: 2022, display: '10.9" Liquid Retina', chip: "Apple M1", mainCameraMp: 12, lenses: 1, batteryMah: null, batteryWh: 28.6, ramGb: 8, storages: [64, 256], fiveG: false, biometric: "touch_id" }),
+  p({ id: "ipad-air-11-m2", kind: "tablet", brand: "Apple", name: "iPad Air 11\" (M2)", year: 2024, display: '11" Liquid Retina', chip: "Apple M2", mainCameraMp: 12, lenses: 1, batteryMah: null, batteryWh: 28.93, ramGb: 8, storages: [128, 256, 512, 1024], fiveG: false, biometric: "touch_id" }),
+  p({ id: "ipad-pro-11-m2", kind: "tablet", brand: "Apple", name: "iPad Pro 11\" (M2)", year: 2022, display: '11" Liquid Retina 120Hz', chip: "Apple M2", mainCameraMp: 12, lenses: 2, batteryMah: null, batteryWh: 28.65, ramGb: 8, storages: [128, 256, 512, 1024, 2048], fiveG: false, biometric: "face" }),
+  p({ id: "ipad-pro-129-m2", kind: "tablet", brand: "Apple", name: "iPad Pro 12.9\" (M2)", year: 2022, display: '12.9" mini-LED 120Hz', chip: "Apple M2", mainCameraMp: 12, lenses: 2, batteryMah: null, batteryWh: 40.88, ramGb: 8, storages: [128, 256, 512, 1024, 2048], fiveG: false, biometric: "face" }),
+  p({ id: "ipad-pro-11-m4", kind: "tablet", brand: "Apple", name: "iPad Pro 11\" (M4)", year: 2024, display: '11" OLED 120Hz', chip: "Apple M4", mainCameraMp: 12, lenses: 1, batteryMah: null, batteryWh: 31.29, ramGb: 8, storages: [256, 512, 1024, 2048], fiveG: false, biometric: "face" }),
+
+  // MacBook (base RAM for each model)
+  p({ id: "macbook-air-m1", kind: "laptop", brand: "Apple", name: "MacBook Air 13\" (M1)", year: 2020, display: '13.3" Retina', chip: "Apple M1", mainCameraMp: 0.9, cameraLabel: "720p webcam", lenses: 1, batteryMah: null, batteryWh: 49.9, ramGb: 8, storages: [256, 512], fiveG: false, biometric: "touch_id" }),
+  p({ id: "macbook-air-13-m2", kind: "laptop", brand: "Apple", name: "MacBook Air 13\" (M2)", year: 2022, display: '13.6" Liquid Retina', chip: "Apple M2", mainCameraMp: 2, cameraLabel: "1080p webcam", lenses: 1, batteryMah: null, batteryWh: 52.6, ramGb: 8, storages: [256, 512], fiveG: false, biometric: "touch_id" }),
+  p({ id: "macbook-air-15-m2", kind: "laptop", brand: "Apple", name: "MacBook Air 15\" (M2)", year: 2023, display: '15.3" Liquid Retina', chip: "Apple M2", mainCameraMp: 2, cameraLabel: "1080p webcam", lenses: 1, batteryMah: null, batteryWh: 66.5, ramGb: 8, storages: [256, 512], fiveG: false, biometric: "touch_id" }),
+  p({ id: "macbook-air-13-m3", kind: "laptop", brand: "Apple", name: "MacBook Air 13\" (M3)", year: 2024, display: '13.6" Liquid Retina', chip: "Apple M3", mainCameraMp: 2, cameraLabel: "1080p webcam", lenses: 1, batteryMah: null, batteryWh: 52.6, ramGb: 8, storages: [256, 512], fiveG: false, biometric: "touch_id" }),
+  p({ id: "macbook-air-13-m4", kind: "laptop", brand: "Apple", name: "MacBook Air 13\" (M4)", year: 2025, display: '13.6" Liquid Retina', chip: "Apple M4", mainCameraMp: 12, cameraLabel: "12MP Center Stage webcam", lenses: 1, batteryMah: null, batteryWh: 53.8, ramGb: 16, storages: [256, 512, 1024], fiveG: false, biometric: "touch_id" }),
+  p({ id: "macbook-pro-13-m1", kind: "laptop", brand: "Apple", name: "MacBook Pro 13\" (M1)", year: 2020, display: '13.3" Retina', chip: "Apple M1", mainCameraMp: 0.9, cameraLabel: "720p webcam", lenses: 1, batteryMah: null, batteryWh: 58.2, ramGb: 8, storages: [256, 512], fiveG: false, biometric: "touch_id" }),
+  p({ id: "macbook-pro-14-m1-pro", kind: "laptop", brand: "Apple", name: "MacBook Pro 14\" (M1 Pro)", year: 2021, display: '14.2" mini-LED 120Hz', chip: "Apple M1 Pro", mainCameraMp: 2, cameraLabel: "1080p webcam", lenses: 1, batteryMah: null, batteryWh: 70, ramGb: 16, storages: [512, 1024], fiveG: false, biometric: "touch_id" }),
+  p({ id: "macbook-pro-16-m1-pro", kind: "laptop", brand: "Apple", name: "MacBook Pro 16\" (M1 Pro)", year: 2021, display: '16.2" mini-LED 120Hz', chip: "Apple M1 Pro", mainCameraMp: 2, cameraLabel: "1080p webcam", lenses: 1, batteryMah: null, batteryWh: 100, ramGb: 16, storages: [512, 1024], fiveG: false, biometric: "touch_id" }),
+  p({ id: "macbook-pro-14-m3", kind: "laptop", brand: "Apple", name: "MacBook Pro 14\" (M3)", year: 2023, display: '14.2" mini-LED 120Hz', chip: "Apple M3", mainCameraMp: 2, cameraLabel: "1080p webcam", lenses: 1, batteryMah: null, batteryWh: 70, ramGb: 8, storages: [512, 1024], fiveG: false, biometric: "touch_id" }),
+  p({ id: "macbook-pro-14-m4", kind: "laptop", brand: "Apple", name: "MacBook Pro 14\" (M4)", year: 2024, display: '14.2" mini-LED 120Hz', chip: "Apple M4", mainCameraMp: 12, cameraLabel: "12MP Center Stage webcam", lenses: 1, batteryMah: null, batteryWh: 72.4, ramGb: 16, storages: [512, 1024, 2048], fiveG: false, biometric: "touch_id" }),
 ];
 
 const byId = new Map(PHONES.map((m) => [m.id, m]));
@@ -94,7 +120,39 @@ export function getPhone(id: string): PhoneModel | undefined {
   return byId.get(id);
 }
 
-export const BRANDS = Array.from(new Set(PHONES.map((m) => m.brand)));
+export const kindOf = (m: PhoneModel): DeviceKind => m.kind ?? "phone";
+
+// The groups customers and vendors pick from: phone makers, then iPad and MacBook.
+export function groupOf(m: PhoneModel): string {
+  const k = kindOf(m);
+  if (k === "tablet") return "iPad";
+  if (k === "laptop") return "MacBook";
+  return m.brand === "Apple" ? "iPhone" : m.brand;
+}
+
+export const GROUPS = Array.from(new Set(PHONES.map(groupOf)));
+
+// "phone", "iPad" or "MacBook", for sentences like "Your iPad's value".
+export function deviceWord(m: PhoneModel | undefined): string {
+  if (!m) return "device";
+  const k = kindOf(m);
+  return k === "tablet" ? "iPad" : k === "laptop" ? "MacBook" : "phone";
+}
+
+export function biometricName(m: PhoneModel | undefined): string {
+  if (!m) return "Face ID or fingerprint";
+  return m.biometric === "face" ? "Face ID" : m.biometric === "touch_id" ? "Touch ID" : "Fingerprint";
+}
+
+export function cameraText(m: PhoneModel): string {
+  if (m.cameraLabel) return m.cameraLabel;
+  return `${m.mainCameraMp}MP${m.lenses > 1 ? `, ${m.lenses} lenses` : ""}`;
+}
+
+export function batteryText(m: PhoneModel): string {
+  if (m.batteryWh) return `${m.batteryWh} Wh`;
+  return m.batteryMah ? `${m.batteryMah.toLocaleString("en-NG")} mAh` : "Not published";
+}
 
 export function storageLabel(gb: number): string {
   return gb >= 1024 ? `${gb / 1024}TB` : `${gb}GB`;

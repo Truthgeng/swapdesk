@@ -19,14 +19,14 @@ export default async function StockPage() {
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl font-extrabold tracking-tight">Stock</h1>
         <Link href="/vendor/stock/new" className="rounded-full bg-lime px-4 py-2 text-sm font-semibold text-night">
-          + Add phone
+          + Add item
         </Link>
       </div>
       <p className="mt-1 text-sm text-muted">{available.length} on your shop page</p>
 
       {stock.length === 0 && (
         <div className="mt-4 rounded-3xl border border-dashed border-line p-8 text-center text-sm text-muted">
-          Add the phones you have now. Customers pick from these.
+          Add the phones, iPads and MacBooks you have now. Customers pick from these.
         </div>
       )}
 

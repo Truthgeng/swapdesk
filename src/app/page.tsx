@@ -34,7 +34,7 @@ export default async function Home() {
               Swap prices without the back and forth.
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              Put one link in your bio. Customers pick a phone from your stock, enter their own, and get your swap top-up in naira, worked out with
+              Put one link in your bio. Customers pick a phone, iPad or MacBook from your stock, enter their own, and get your swap top-up in naira, worked out with
               your own rules. The quote lands in your WhatsApp.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -68,7 +68,7 @@ export default async function Home() {
           <div className="mt-8 grid gap-4 md:grid-cols-6">
             <article className="glass rounded-3xl p-6 md:col-span-4">
               <h3 className="font-display text-xl font-bold">Your rules, in naira</h3>
-              <p className="mt-1 max-w-md text-sm text-muted">Set what you pay for each clean phone, then how much comes off for low battery, a cracked screen, no box and more.</p>
+              <p className="mt-1 max-w-md text-sm text-muted">Set what you pay for each clean phone, iPad or MacBook, then how much comes off for low battery, a cracked screen, no box and more.</p>
               <div className="mt-5 grid gap-2 sm:grid-cols-2">
                 {[
                   ["Battery under 80%", "−₦45,000"],
@@ -100,7 +100,7 @@ export default async function Home() {
 
             <article className="glass rounded-3xl p-6 md:col-span-3">
               <h3 className="font-display text-xl font-bold">Straight to your WhatsApp</h3>
-              <p className="mt-1 text-sm text-muted">The customer sends the quote to you in one tap, with the phone, the condition and the code.</p>
+              <p className="mt-1 text-sm text-muted">The customer sends the quote to you in one tap, with the device, the condition and the code.</p>
               <div className="mt-5 max-w-sm rounded-2xl rounded-tl-md border border-line bg-[#0f2a1c] px-4 py-3 text-sm">
                 <div className="mb-1 flex items-center gap-1.5 text-xs text-brand">
                   <WhatsAppIcon className="size-3.5" /> Chidera
@@ -136,9 +136,9 @@ export default async function Home() {
           <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">How a swap goes</h2>
           <ol className="mt-8 grid gap-4 md:grid-cols-3">
             {[
-              ["Pick a phone", "The customer opens your link and taps a phone from your stock."],
+              ["Pick an item", "The customer opens your link and taps a phone, iPad or MacBook from your stock."],
               ["Describe theirs", "Model, storage, battery and condition, in under a minute."],
-              ["Come in and pay", "They bring the quote and their phone, pay the top-up, and leave with the new one."],
+              ["Come in and pay", "They bring the quote and their device, pay the top-up, and leave with the new one."],
             ].map(([t, d], i) => (
               <li key={t} className="glass rounded-3xl p-6">
                 <span className="num grid size-9 place-items-center rounded-full bg-lime text-sm font-extrabold text-night">{i + 1}</span>

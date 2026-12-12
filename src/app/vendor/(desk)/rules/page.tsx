@@ -9,12 +9,12 @@ export default async function RulesPage({ searchParams }: { searchParams: Promis
       {welcome && (
         <div className="mb-5 glass rounded-3xl p-4 text-sm text-muted">
           <div className="font-display text-lg font-bold text-lime">Your shop is ready.</div>
-          Next, set what you pay for the phones people swap in, then add your stock.
+          Next, set what you pay for the phones, iPads and MacBooks people swap in, then add your stock.
         </div>
       )}
       <h1 className="font-display text-2xl font-extrabold tracking-tight">Swap prices</h1>
       <p className="mt-1 text-sm text-muted">
-        What you pay for a clean phone. Customers only see models you price here.
+        What you pay for a clean device. Customers only see models you price here.
       </p>
       <RulesEditor initial={shop.rules} />
     </main>

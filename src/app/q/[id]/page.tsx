@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { PhoneArt } from "@/components/phone-art";
 import { Chip, Footer, waLink, WhatsAppIcon } from "@/components/ui";
 import { phoneTitle } from "@/lib/compare";
-import { getPhone } from "@/lib/phones";
+import { biometricName, deviceWord, getPhone } from "@/lib/phones";
 import { formatNaira } from "@/lib/quote";
 import { getStore } from "@/lib/store";
 import { GRADE_LABELS, isExpired } from "@/lib/types";
@@ -51,11 +51,13 @@ export default async function QuotePage({ params }: Props) {
   const message = `Hi ${shop.name}, I want to swap my ${yours} for the ${theirs} (${s.newPhone.colour}). My quote ${quote.id}: ${
     quote.topUp >= 0 ? `top-up ${formatNaira(quote.topUp)}` : `you pay me ${formatNaira(-quote.topUp)}`
   }. ${link}`;
+  const yourModel = getPhone(s.customerPhone.modelId);
+  const yourWord = yourModel ? deviceWord(yourModel) : "device";
   const phoneFacts = [
     s.customerPhone.batteryHealth != null ? `${s.customerPhone.batteryHealth}% battery` : "Battery not known",
     SCREEN[s.customerPhone.screen],
     BODY[s.customerPhone.body],
-    `${getPhone(s.customerPhone.modelId)?.biometric === "face" ? "Face ID" : "Fingerprint"} ${s.customerPhone.biometricWorks ? "works" : "not working"}`,
+    `${yourModel ? biometricName(yourModel) : "Unlock"} ${s.customerPhone.biometricWorks ? "works" : "not working"}`,
     s.customerPhone.repaired ? "Repaired before" : "Never repaired",
     s.customerPhone.hasBox ? "With box" : "No box",
   ];
@@ -84,7 +86,7 @@ export default async function QuotePage({ params }: Props) {
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-5">
           <div className="text-center">
             <PhoneArt modelId={s.customerPhone.modelId} colour="grey" className="mx-auto h-24" />
-            <div className="mt-2 text-xs text-muted">Your phone</div>
+            <div className="mt-2 text-xs text-muted">Your {yourWord}</div>
             <div className="text-sm font-semibold leading-tight">{yours}</div>
           </div>
           <svg viewBox="0 0 24 24" className="size-6 text-lime" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -118,7 +120,7 @@ export default async function QuotePage({ params }: Props) {
             <Row key={l.key} label={l.label} value={`${l.amount >= 0 ? "−" : "+"} ${formatNaira(Math.abs(l.amount))}`} muted />
           ))}
           <div className="border-t border-dashed border-line pt-2">
-            <Row label="Your phone's value" value={formatNaira(r.tradeInValue)} bold />
+            <Row label={`Your ${yourWord}'s value`} value={formatNaira(r.tradeInValue)} bold />
           </div>
           <Row label={`${theirs} price`} value={formatNaira(r.newPrice)} />
           <div className="border-t border-line pt-2">

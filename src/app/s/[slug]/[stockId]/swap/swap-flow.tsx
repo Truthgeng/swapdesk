@@ -7,7 +7,7 @@ import { PhoneArt } from "@/components/phone-art";
 import { waLink, WhatsAppIcon } from "@/components/ui";
 import { createQuote } from "@/app/actions";
 import { compareRows, phoneTitle } from "@/lib/compare";
-import { PHONES, getPhone, storageLabel } from "@/lib/phones";
+import { PHONES, biometricName, deviceWord, getPhone, groupOf, kindOf, storageLabel } from "@/lib/phones";
 import {
   computeQuote,
   formatNaira,
@@ -104,9 +104,13 @@ export function SwapFlow({
     }
     return out;
   }, [rules.values]);
-  const brands = useMemo(() => Array.from(new Set(PHONES.filter((p) => buyable.has(p.id)).map((p) => p.brand))), [buyable]);
+  // Start on the group that matches what they want, e.g. iPad for an iPad, and show that chip first.
+  const allGroups = useMemo(() => Array.from(new Set(PHONES.filter((p) => buyable.has(p.id)).map(groupOf))), [buyable]);
+  const sameKind = PHONES.find((p) => buyable.has(p.id) && kindOf(p) === kindOf(target));
+  const startGroup = allGroups.includes(groupOf(target)) ? groupOf(target) : sameKind ? groupOf(sameKind) : allGroups[0];
+  const brands = startGroup ? [startGroup, ...allGroups.filter((g) => g !== startGroup)] : allGroups;
 
-  const [brand, setBrand] = useState<string | null>(brands[0] ?? null);
+  const [brand, setBrand] = useState<string | null>(startGroup ?? null);
   const [modelId, setModelId] = useState<string | null>(null);
   const [storageGb, setStorageGb] = useState<number | null>(null);
   const [battery, setBattery] = useState("");
@@ -123,6 +127,8 @@ export function SwapFlow({
   const [pending, startTransition] = useTransition();
 
   const model = modelId ? getPhone(modelId) : undefined;
+  const word = model ? deviceWord(model) : "device";
+  const kind = model ? kindOf(model) : "phone";
   const batteryNum = battery === "" ? NaN : Number(battery);
   const batteryOk = batteryUnknown || (Number.isFinite(batteryNum) && batteryNum >= 1 && batteryNum <= 100);
 
@@ -169,7 +175,7 @@ export function SwapFlow({
             <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18l-6-6 6-6" /></svg>
           </Link>
         ) : (
-          <button type="button" onClick={() => setStep("form")} className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-card" aria-label="Back to your phone">
+          <button type="button" onClick={() => setStep("form")} className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-card" aria-label="Back to your details">
             <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18l-6-6 6-6" /></svg>
           </button>
         )}
@@ -194,9 +200,9 @@ export function SwapFlow({
       <main className="mx-auto max-w-md">
         {header}
         <div className="p-8 text-center">
-          <p className="font-semibold">This phone has just been sold.</p>
+          <p className="font-semibold">This {deviceWord(target)} has just been sold.</p>
           <Link href={`/s/${shop.slug}`} className="mt-4 inline-block rounded-2xl bg-lime px-5 py-3 text-sm font-semibold text-night">
-            See other phones
+            See what else is in stock
           </Link>
         </div>
       </main>
@@ -214,12 +220,12 @@ export function SwapFlow({
         {header}
         <section className="px-5 pt-5">
           <h1 className="font-display text-2xl font-extrabold tracking-tight">Side by side</h1>
-          <p className="text-sm text-muted">{gains > 0 ? `You gain on ${gains} of ${rows.length} specs.` : "Here's how the two phones compare."}</p>
+          <p className="text-sm text-muted">{gains > 0 ? `You gain on ${gains} of ${rows.length} specs.` : "Here's how the two compare."}</p>
         </section>
 
         <section className="mt-4 grid grid-cols-2 gap-3 px-5">
           {[
-            { label: "Your phone", id: phone.modelId, gb: phone.storageGb, colour: "", tone: "glass" },
+            { label: `Your ${deviceWord(getPhone(phone.modelId))}`, id: phone.modelId, gb: phone.storageGb, colour: "", tone: "glass" },
             { label: "You get", id: item.modelId, gb: item.storageGb, colour: item.colour, tone: "border border-lime/40 bg-lime/10" },
           ].map((s) => (
             <div key={s.label} className={`rounded-3xl p-3 ${s.tone}`}>
@@ -260,7 +266,7 @@ export function SwapFlow({
               <Line key={l.key} label={l.label} value={`${l.amount >= 0 ? "−" : "+"} ${formatNaira(Math.abs(l.amount))}`} tone="warn" />
             ))}
             <div className="border-t border-dashed border-line pt-2">
-              <Line label="Your phone's value" value={formatNaira(quote.tradeInValue)} bold />
+              <Line label={`Your ${deviceWord(getPhone(phone.modelId))}'s value`} value={formatNaira(quote.tradeInValue)} bold />
             </div>
             <Line label={`${target.name} price`} value={formatNaira(item.price)} />
           </div>
@@ -303,11 +309,11 @@ export function SwapFlow({
     <main className="mx-auto max-w-md pb-40">
       {header}
       <section className="px-5 pb-5 pt-5">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight">Tell us about your phone</h1>
-        <p className="text-sm text-muted">Be honest. The shop checks the phone before the swap, and the price holds if it matches.</p>
+        <h1 className="font-display text-2xl font-extrabold tracking-tight">Tell us about yours</h1>
+        <p className="text-sm text-muted">Be honest. The shop checks it before the swap, and the price holds if it matches.</p>
       </section>
 
-      <Field n={1} title="Which phone do you have?">
+      <Field n={1} title="What are you swapping in?">
         {brands.length === 0 ? (
           <p className="text-sm text-muted">This shop hasn&apos;t set swap prices yet.</p>
         ) : (
@@ -325,7 +331,7 @@ export function SwapFlow({
               ))}
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              {PHONES.filter((p) => p.brand === brand && buyable.has(p.id)).map((p) => (
+              {PHONES.filter((p) => groupOf(p) === brand && buyable.has(p.id)).map((p) => (
                 <button
                   key={p.id}
                   type="button"
@@ -357,8 +363,8 @@ export function SwapFlow({
                 </div>
               </div>
             )}
-            <a href={waLink(shop.whatsapp, `Hi ${shop.name}, do you take my phone in a swap? It isn't on your list.`)} className="mt-4 inline-block text-xs font-medium text-brand underline underline-offset-2">
-              My phone isn&apos;t listed
+            <a href={waLink(shop.whatsapp, `Hi ${shop.name}, do you take my ${word} in a swap? It isn't on your list.`)} className="mt-4 inline-block text-xs font-medium text-brand underline underline-offset-2">
+              Mine isn&apos;t listed
             </a>
           </>
         )}
@@ -367,7 +373,17 @@ export function SwapFlow({
       <Field
         n={2}
         title="Battery health"
-        hint={model?.brand === "Apple" ? "On your iPhone: Settings, then Battery, then Battery Health." : "Most Android phones don't show this. Tap “I don't know” and the shop will check it."}
+        hint={
+          !model
+            ? "Pick your model above to see where to find this. Not sure? Tap “I don't know” and the shop will check it."
+            : kind === "laptop"
+            ? "On your Mac: System Settings, then Battery, then the (i) next to Battery Health. Use the Maximum Capacity figure."
+            : kind === "tablet"
+              ? "Most iPads don't show this. Tap “I don't know” and the shop will check it."
+              : model?.brand === "Apple"
+                ? "On your iPhone: Settings, then Battery, then Battery Health."
+                : "Most Android phones don't show this. Tap “I don't know” and the shop will check it."
+        }
       >
         <div className="flex gap-2">
           <div className="relative flex-1">
@@ -409,7 +425,7 @@ export function SwapFlow({
         />
       </Field>
 
-      <Field n={4} title="Body">
+      <Field n={4} title={kind === "laptop" ? "Casing and hinge" : "Body"}>
         <Choice<BodyCondition>
           value={body}
           onChange={setBody}
@@ -417,16 +433,16 @@ export function SwapFlow({
           options={[
             { value: "clean", label: "Clean" },
             { value: "dents", label: "Dents" },
-            { value: "cracked_back", label: "Cracked back" },
+            { value: "cracked_back", label: kind === "laptop" ? "Cracked or loose" : kind === "tablet" ? "Cracked or bent" : "Cracked back" },
           ]}
         />
       </Field>
 
-      <Field n={5} title={model?.biometric === "fingerprint" ? "Does the fingerprint work?" : "Does Face ID work?"}>
+      <Field n={5} title={model?.biometric === "fingerprint" ? "Does the fingerprint work?" : `Does ${model ? biometricName(model) : "Face ID"} work?`}>
         <Choice<boolean> value={biometricWorks} onChange={setBiometricWorks} options={[{ value: true, label: "Yes" }, { value: false, label: "No" }]} />
       </Field>
 
-      <Field n={6} title={model?.brand === "Apple" ? "Have you signed out of iCloud?" : "Have you removed your Google account?"} hint="The shop can't take a phone that is still locked to your account.">
+      <Field n={6} title={model?.brand === "Apple" ? "Have you signed out of iCloud?" : "Have you removed your Google account?"} hint={`The shop can't take a ${word} that is still locked to your account.`}>
         <Choice<boolean>
           value={accountRemoved}
           onChange={setAccountRemoved}

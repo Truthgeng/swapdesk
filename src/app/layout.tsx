@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: { default: `${APP_NAME}: the swap desk for gadget vendors`, template: `%s · ${APP_NAME}` },
-  description: "Customers pick a phone, enter their own, and get a fixed swap top-up in naira. One link for your Instagram bio.",
+  description: "Customers pick a phone, iPad or MacBook, enter their own, and get a fixed swap top-up in naira. One link for your Instagram bio.",
 };
 
 export const viewport: Viewport = {

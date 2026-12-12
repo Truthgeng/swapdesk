@@ -2,7 +2,7 @@
 // same code runs on the server (to save the quote) and in the browser (to
 // preview it while the customer fills the form).
 
-import { getPhone } from "./phones";
+import { biometricName, deviceWord, getPhone, kindOf, type PhoneModel } from "./phones";
 
 export type ScreenCondition = "perfect" | "scratches" | "cracked" | "replaced";
 export type BodyCondition = "clean" | "dents" | "cracked_back";
@@ -38,15 +38,25 @@ export type Deduction = { kind: "amount" | "percent"; value: number };
 export const DEDUCTION_LABELS: Record<DeductionKey, string> = {
   battery_below_85: "Battery health 80 to 84%",
   battery_below_80: "Battery health below 80%",
-  biometric_broken: "Face ID or fingerprint not working",
+  biometric_broken: "Face ID, Touch ID or fingerprint not working",
   screen_scratches: "Scratches on screen",
   screen_cracked: "Cracked screen",
   screen_replaced: "Screen replaced before",
   body_dents: "Dents on body",
-  back_cracked: "Cracked back glass",
+  back_cracked: "Cracked back, casing or hinge",
   past_repair: "Opened or repaired before",
   no_box: "No box",
 };
+
+// The label a customer sees on their own quote, worded for their device.
+export function deductionLabel(key: DeductionKey, m: PhoneModel | undefined): string {
+  if (!m) return DEDUCTION_LABELS[key];
+  const k = kindOf(m);
+  if (key === "biometric_broken") return `${biometricName(m)} not working`;
+  if (key === "back_cracked") return k === "laptop" ? "Cracked casing or loose hinge" : k === "tablet" ? "Cracked or bent back" : "Cracked back glass";
+  if (key === "body_dents" && k === "laptop") return "Dents on the casing";
+  return DEDUCTION_LABELS[key];
+}
 
 export type SwapRules = {
   // What the shop pays for a clean phone, keyed by valueKey(model, storage).
@@ -93,13 +103,13 @@ export function triggeredDeductions(phone: CustomerPhone): DeductionKey[] {
 
 export function computeQuote(newPrice: number, phone: CustomerPhone, rules: SwapRules): QuoteResult {
   const model = getPhone(phone.modelId);
-  if (!model) return { status: "not_buying", reason: "We don't know that phone model." };
+  if (!model) return { status: "not_buying", reason: "We don't know that model." };
 
   if (!phone.accountRemoved) {
     const account = model.brand === "Apple" ? "iCloud" : "Google";
     return {
       status: "blocked",
-      reason: `The shop can't take a phone that is still signed in to ${account}. Sign out of ${account} and remove the phone from Find My, then try again.`,
+      reason: `The shop can't take a ${deviceWord(model)} that is still signed in to ${account}. ${account === "iCloud" ? `Sign out of iCloud and remove the ${deviceWord(model)} from Find My` : "Remove your Google account"}, then try again.`,
     };
   }
 
@@ -116,7 +126,7 @@ export function computeQuote(newPrice: number, phone: CustomerPhone, rules: Swap
     const d = rules.deductions[key];
     if (!d || d.value <= 0) continue;
     const amount = d.kind === "percent" ? Math.round((clean * d.value) / 100) : Math.round(d.value);
-    lines.push({ key, label: DEDUCTION_LABELS[key], amount });
+    lines.push({ key, label: deductionLabel(key, model), amount });
   }
 
   const step = Math.max(1, rules.roundTo);
@@ -131,7 +141,7 @@ export function computeQuote(newPrice: number, phone: CustomerPhone, rules: Swap
 
   const notes: string[] = [];
   if (phone.batteryHealth === null) notes.push("Battery health will be checked at the shop.");
-  notes.push("Final price is confirmed after the shop inspects your phone.");
+  notes.push(`Final price is confirmed after the shop inspects your ${deviceWord(model)}.`);
 
   return {
     status: "ok",
