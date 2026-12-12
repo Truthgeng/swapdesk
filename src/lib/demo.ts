@@ -74,8 +74,12 @@ export function ensureDemoShop(): Promise<Shop> {
         rules: DEMO_RULES,
       });
     } catch (e) {
-      const again = await store.getShopBySlug(DEMO_SLUG);
-      if (again) return again;
+      // Another request is creating the sample shop at the same moment. Wait for it.
+      for (let i = 0; i < 6; i++) {
+        const again = await store.getShopBySlug(DEMO_SLUG);
+        if (again) return again;
+        await new Promise((r) => setTimeout(r, 400));
+      }
       throw e;
     }
     for (const s of stock) await store.createStock({ ...s, shopId: shop.id });
