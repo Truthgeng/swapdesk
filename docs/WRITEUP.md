@@ -1,6 +1,6 @@
 # SwapDesk: the swap desk for the gadget vendor on Instagram
 
-Zura Hack Beta Edition, Fintech and payments track. All code was written during the hackathon, starting Dec 11, 2026.
+Zura Hack Beta Edition, Fintech and payments track. All code was written during the hackathon, starting Dec 12, 2026 (WAT).
 
 ## The problem
 
