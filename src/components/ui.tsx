@@ -1,23 +1,23 @@
 import Link from "next/link";
 import { APP_NAME } from "@/lib/brand";
+import { LogoMark } from "./logo";
 
 export function Chip({ children, tone = "plain" }: { children: React.ReactNode; tone?: "plain" | "lime" | "brand" | "warn" | "dark" }) {
   const tones = {
     plain: "bg-paper text-ink border border-line",
-    lime: "bg-lime text-ink",
-    brand: "bg-brand text-white",
+    lime: "bg-lime text-night",
+    brand: "bg-brand text-night",
     warn: "bg-warn-soft text-warn",
-    dark: "bg-ink text-white",
+    dark: "bg-lime text-night",
   };
-  return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
 }
 
 export function Footer() {
   return (
     <footer className="mx-auto max-w-md px-5 pb-28 pt-10 text-center text-xs text-muted">
-      Swap quotes by{" "}
-      <Link href="/" className="font-semibold text-ink underline-offset-2 hover:underline">
-        {APP_NAME}
+      <Link href="/" className="inline-flex items-center gap-1.5 text-muted hover:text-ink">
+        Swap quotes by <LogoMark className="size-4" tile={false} /> <span className="font-semibold text-ink">{APP_NAME}</span>
       </Link>
     </footer>
   );
@@ -32,7 +32,7 @@ export function ShopBadge({ name, city, hours }: { name: string; city: string; h
     .toUpperCase();
   return (
     <div className="flex items-center gap-3">
-      <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink font-display text-base font-bold text-lime">{initials}</div>
+      <div className="grid size-11 shrink-0 place-items-center rounded-2xl border border-lime/25 bg-raised font-display text-base font-bold text-lime">{initials}</div>
       <div className="min-w-0">
         <div className="truncate font-display text-lg font-bold leading-tight">{name}</div>
         <div className="truncate text-xs text-muted">

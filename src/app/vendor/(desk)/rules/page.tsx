@@ -7,7 +7,7 @@ export default async function RulesPage({ searchParams }: { searchParams: Promis
   return (
     <main className="px-5 pt-6">
       {welcome && (
-        <div className="mb-5 rounded-3xl bg-ink p-4 text-sm text-white">
+        <div className="mb-5 glass rounded-3xl p-4 text-sm text-muted">
           <div className="font-display text-lg font-bold text-lime">Your shop is ready.</div>
           Next, set what you pay for the phones people swap in, then add your stock.
         </div>

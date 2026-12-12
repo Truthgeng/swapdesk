@@ -32,7 +32,7 @@ function StatusButton({ q, status, children, primary }: { q: Quote; status: Quot
       <input type="hidden" name="status" value={status} />
       <button
         className={`rounded-full px-3.5 py-2 text-xs font-semibold transition active:scale-95 ${
-          primary ? "bg-ink text-white" : "border border-line bg-card text-ink"
+          primary ? "bg-lime text-night" : "border border-line bg-card text-ink"
         }`}
       >
         {children}
@@ -68,10 +68,10 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
       </div>
 
       <div className="mt-6 flex gap-2 text-sm">
-        <Link href="/vendor" className={`rounded-full px-3.5 py-1.5 font-semibold ${show !== "all" ? "bg-ink text-white" : "border border-line"}`}>
+        <Link href="/vendor" className={`rounded-full px-3.5 py-1.5 font-semibold ${show !== "all" ? "bg-lime text-night" : "border border-line"}`}>
           Open
         </Link>
-        <Link href="/vendor?show=all" className={`rounded-full px-3.5 py-1.5 font-semibold ${show === "all" ? "bg-ink text-white" : "border border-line"}`}>
+        <Link href="/vendor?show=all" className={`rounded-full px-3.5 py-1.5 font-semibold ${show === "all" ? "bg-lime text-night" : "border border-line"}`}>
           All
         </Link>
       </div>
@@ -88,7 +88,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
             const mine = getPhone(q.snapshot.customerPhone.modelId);
             const want = getPhone(q.snapshot.newPhone.modelId);
             return (
-              <li key={q.id} className="rounded-3xl border border-line bg-card p-4">
+              <li key={q.id} className="rounded-3xl glass p-4">
                 <div className="flex items-start gap-3">
                   <div className="flex shrink-0 items-end">
                     <PhoneArt modelId={q.snapshot.customerPhone.modelId} colour="" className="h-12" decorative />

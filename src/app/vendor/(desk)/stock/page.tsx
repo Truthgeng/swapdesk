@@ -18,7 +18,7 @@ export default async function StockPage() {
     <main className="px-5 pt-6">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl font-extrabold tracking-tight">Stock</h1>
-        <Link href="/vendor/stock/new" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white">
+        <Link href="/vendor/stock/new" className="rounded-full bg-lime px-4 py-2 text-sm font-semibold text-night">
           + Add phone
         </Link>
       </div>
@@ -41,9 +41,9 @@ export default async function StockPage() {
               {(items as typeof stock).map((item) => {
                 const m = getPhone(item.modelId);
                 return (
-                  <li key={item.id} className={`flex items-center gap-3 rounded-3xl border border-line bg-card p-3 ${item.status === "sold" ? "opacity-60" : ""}`}>
+                  <li key={item.id} className={`flex items-center gap-3 rounded-3xl glass p-3 ${item.status === "sold" ? "opacity-60" : ""}`}>
                     <Link href={`/vendor/stock/${item.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                      <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-paper">
+                      <div className="grid size-14 shrink-0 place-items-center rounded-2xl tile">
                         <PhoneArt modelId={item.modelId} colour={item.colour} className="h-11" decorative />
                       </div>
                       <div className="min-w-0">

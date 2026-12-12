@@ -10,9 +10,9 @@ export default async function SettingsPage() {
   return (
     <main className="px-5 pt-6">
       <h1 className="font-display text-2xl font-extrabold tracking-tight">Your shop</h1>
-      <section className="mt-4 rounded-3xl bg-ink p-4 text-white">
-        <div className="text-xs font-semibold uppercase tracking-wider text-lime">Your swap link</div>
-        <p className="mt-1 text-sm text-white/80">Put it in your Instagram bio and on your WhatsApp status.</p>
+      <section className="mt-4 glass rounded-3xl p-4">
+        <div className="text-xs font-semibold text-lime">Your swap link</div>
+        <p className="mt-1 text-sm text-muted">Put it in your Instagram bio and on your WhatsApp status.</p>
         <div className="text-ink">
           <CopyLink link={link} />
         </div>

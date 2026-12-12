@@ -80,7 +80,7 @@ export default async function PhonePage({ params }: Props) {
 
       <section className="mt-6 px-5">
         <h2 className="mb-2 font-display text-base font-bold">Specs</h2>
-        <dl className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-card">
+        <dl className="divide-y divide-line overflow-hidden rounded-3xl glass">
           {specs.map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4 px-4 py-3 text-sm">
               <dt className="text-muted">{k}</dt>
@@ -106,7 +106,7 @@ export default async function PhonePage({ params }: Props) {
           ) : (
             <Link
               href={`/s/${shop.slug}/${item.id}/swap`}
-              className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-ink font-semibold text-white transition active:scale-[0.98]"
+              className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-lime font-semibold text-night transition active:scale-[0.98]"
             >
               Swap my phone for this
               <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 7h11l-3-3M17 17H6l3 3" /></svg>

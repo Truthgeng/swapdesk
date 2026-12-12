@@ -29,7 +29,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
 
   if (!quote || !shop) {
     return new ImageResponse(
-      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#f4f1ea", fontSize: 64 }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#070908", color: "#eef1e8", fontSize: 64 }}>
         Quote not found
       </div>,
       opts,
@@ -40,7 +40,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const theirs = phoneTitle(s.newPhone.modelId, s.newPhone.storageGb);
 
   return new ImageResponse(
-    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#15140f", color: "#fff", padding: 64, fontFamily: "Inter" }}>
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#070908", backgroundImage: "radial-gradient(circle at 12% 0%, rgba(11,93,59,0.7), transparent 55%), radial-gradient(circle at 100% 100%, rgba(215,242,92,0.12), transparent 45%)", color: "#eef1e8", padding: 64, fontFamily: "Inter" }}>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 30, color: "rgba(255,255,255,0.65)" }}>
         <span>{shop.name}</span>
         <span>Swap quote #{quote.id}</span>
@@ -50,8 +50,8 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         <span style={{ color: "#d7f25c" }}>→</span>
         <span>{theirs}</span>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", marginTop: "auto", background: "#d7f25c", color: "#15140f", borderRadius: 36, padding: "32px 44px" }}>
-        <span style={{ fontSize: 30, fontWeight: 600, letterSpacing: 2 }}>{quote.topUp >= 0 ? "TOP-UP" : "SHOP PAYS YOU"}</span>
+      <div style={{ display: "flex", flexDirection: "column", marginTop: "auto", background: "#d7f25c", color: "#0a0d0a", borderRadius: 36, padding: "32px 44px" }}>
+        <span style={{ fontSize: 32 }}>{quote.topUp >= 0 ? "You pay the shop" : "The shop pays you"}</span>
         <span style={{ fontSize: 128, fontFamily: "Bricolage", lineHeight: 1.05 }}>{formatNaira(Math.abs(quote.topUp))}</span>
       </div>
     </div>,

@@ -54,11 +54,11 @@ function Choice<T extends string | boolean>({
             onClick={() => onChange(o.value)}
             aria-pressed={on}
             className={`rounded-2xl border px-3 py-3 text-left text-sm transition active:scale-[0.98] ${
-              on ? "border-ink bg-ink text-white" : "border-line bg-card text-ink"
+              on ? "border-lime/70 bg-lime/10 text-lime" : "border-line bg-card text-ink"
             }`}
           >
             <span className="block font-medium">{o.label}</span>
-            {o.hint && <span className={`mt-0.5 block text-xs ${on ? "text-white/70" : "text-muted"}`}>{o.hint}</span>}
+            {o.hint && <span className={`mt-0.5 block text-xs ${on ? "text-lime/70" : "text-muted"}`}>{o.hint}</span>}
           </button>
         );
       })}
@@ -70,7 +70,7 @@ function Field({ n, title, hint, children }: { n: number; title: string; hint?: 
   return (
     <section className="rise border-t border-line px-5 py-5">
       <div className="mb-3 flex items-start gap-3">
-        <span className="num grid size-6 shrink-0 place-items-center rounded-full bg-lime text-xs font-bold">{n}</span>
+        <span className="num grid size-6 shrink-0 place-items-center rounded-full bg-lime text-xs font-bold text-night">{n}</span>
         <div>
           <h2 className="font-semibold leading-tight">{title}</h2>
           {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
@@ -195,7 +195,7 @@ export function SwapFlow({
         {header}
         <div className="p-8 text-center">
           <p className="font-semibold">This phone has just been sold.</p>
-          <Link href={`/s/${shop.slug}`} className="mt-4 inline-block rounded-2xl bg-ink px-5 py-3 text-sm font-semibold text-white">
+          <Link href={`/s/${shop.slug}`} className="mt-4 inline-block rounded-2xl bg-lime px-5 py-3 text-sm font-semibold text-night">
             See other phones
           </Link>
         </div>
@@ -219,11 +219,11 @@ export function SwapFlow({
 
         <section className="mt-4 grid grid-cols-2 gap-3 px-5">
           {[
-            { label: "Your phone", id: phone.modelId, gb: phone.storageGb, colour: "", tone: "bg-card" },
-            { label: "You get", id: item.modelId, gb: item.storageGb, colour: item.colour, tone: "bg-lime/50" },
+            { label: "Your phone", id: phone.modelId, gb: phone.storageGb, colour: "", tone: "glass" },
+            { label: "You get", id: item.modelId, gb: item.storageGb, colour: item.colour, tone: "border border-lime/40 bg-lime/10" },
           ].map((s) => (
             <div key={s.label} className={`rounded-3xl p-3 ${s.tone}`}>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">{s.label}</div>
+              <div className="text-[11px] font-semibold text-muted">{s.label}</div>
               <div className="grid h-32 place-items-center">
                 <PhoneArt modelId={s.id} colour={s.colour || "grey"} className="h-28 drop-shadow-md" />
               </div>
@@ -233,7 +233,7 @@ export function SwapFlow({
         </section>
 
         <section className="mt-3 px-5">
-          <div className="overflow-hidden rounded-3xl border border-line bg-card">
+          <div className="overflow-hidden rounded-3xl glass">
             {rows.map((r) => (
               <div key={r.label} className="grid grid-cols-[1fr_1fr] gap-3 border-b border-line px-4 py-2.5 last:border-0">
                 <div>
@@ -254,7 +254,7 @@ export function SwapFlow({
 
         <section className="mt-5 px-5">
           <h2 className="mb-2 font-display text-base font-bold">How we got your top-up</h2>
-          <div className="space-y-2 rounded-3xl border border-line bg-card p-4 text-sm">
+          <div className="space-y-2 rounded-3xl glass p-4 text-sm">
             <Line label={`${phoneTitle(phone.modelId, phone.storageGb)}, clean`} value={formatNaira(quote.cleanValue)} />
             {quote.lines.map((l) => (
               <Line key={l.key} label={l.label} value={`${l.amount >= 0 ? "−" : "+"} ${formatNaira(Math.abs(l.amount))}`} tone="warn" />
@@ -288,7 +288,7 @@ export function SwapFlow({
             type="button"
             onClick={submit}
             disabled={pending}
-            className="h-14 flex-1 rounded-2xl bg-ink font-semibold text-white transition active:scale-[0.98] disabled:opacity-60"
+            className="h-14 flex-1 rounded-2xl bg-lime font-semibold text-night transition active:scale-[0.98] disabled:opacity-60"
           >
             {pending ? "Saving your quote…" : "Get my quote link"}
           </button>
@@ -318,7 +318,7 @@ export function SwapFlow({
                   key={b}
                   type="button"
                   onClick={() => setBrand(b)}
-                  className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium ${brand === b ? "border-ink bg-ink text-white" : "border-line bg-card"}`}
+                  className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium ${brand === b ? "border-lime/70 bg-lime/10 text-lime" : "border-line bg-card"}`}
                 >
                   {b}
                 </button>
@@ -332,7 +332,7 @@ export function SwapFlow({
                   onClick={() => pickModel(p.id)}
                   aria-pressed={modelId === p.id}
                   className={`flex items-center gap-2 rounded-2xl border p-2 text-left text-sm transition ${
-                    modelId === p.id ? "border-ink bg-ink text-white" : "border-line bg-card"
+                    modelId === p.id ? "border-lime/70 bg-lime/10 text-lime" : "border-line bg-card"
                   }`}
                 >
                   <PhoneArt modelId={p.id} colour="grey" className="h-9 shrink-0" decorative />
@@ -349,7 +349,7 @@ export function SwapFlow({
                       key={gb}
                       type="button"
                       onClick={() => setStorageGb(gb)}
-                      className={`rounded-full border px-4 py-2 text-sm font-medium ${storageGb === gb ? "border-ink bg-ink text-white" : "border-line bg-card"}`}
+                      className={`rounded-full border px-4 py-2 text-sm font-medium ${storageGb === gb ? "border-lime/70 bg-lime/10 text-lime" : "border-line bg-card"}`}
                     >
                       {storageLabel(gb)}
                     </button>
@@ -389,7 +389,7 @@ export function SwapFlow({
             type="button"
             onClick={() => setBatteryUnknown((v) => !v)}
             aria-pressed={batteryUnknown}
-            className={`rounded-2xl border px-4 text-sm font-medium ${batteryUnknown ? "border-ink bg-ink text-white" : "border-line bg-card"}`}
+            className={`rounded-2xl border px-4 text-sm font-medium ${batteryUnknown ? "border-lime/70 bg-lime/10 text-lime" : "border-line bg-card"}`}
           >
             I don&apos;t know
           </button>
@@ -461,7 +461,7 @@ export function SwapFlow({
                 setStep("compare");
                 window.scrollTo({ top: 0 });
               }}
-              className="h-14 flex-1 rounded-2xl bg-ink font-semibold text-white transition active:scale-[0.98]"
+              className="h-14 flex-1 rounded-2xl bg-lime font-semibold text-night transition active:scale-[0.98]"
             >
               Compare and get quote
             </button>
@@ -469,7 +469,7 @@ export function SwapFlow({
         ) : blocked ? (
           <a
             href={waLink(shop.whatsapp, `Hi ${shop.name}, I want to swap for the ${target.name} ${storageLabel(item.storageGb)}.`)}
-            className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-brand font-semibold text-white"
+            className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-brand font-semibold text-night"
           >
             <WhatsAppIcon /> Ask the shop on WhatsApp
           </a>
@@ -497,8 +497,8 @@ function Line({ label, value, tone, bold }: { label: string; value: string; tone
 
 function TopUp({ value }: { value: number }) {
   return (
-    <div className="shrink-0 rounded-2xl bg-lime px-4 py-2">
-      <div className="text-[11px] font-semibold uppercase tracking-wider">{value >= 0 ? "Top-up" : "Shop pays you"}</div>
+    <div className="shrink-0 rounded-2xl bg-lime px-4 py-2 text-night">
+      <div className="text-[11px] font-semibold">{value >= 0 ? "Top-up" : "Shop pays you"}</div>
       <div className="num text-xl font-extrabold leading-tight">{formatNaira(Math.abs(value))}</div>
     </div>
   );

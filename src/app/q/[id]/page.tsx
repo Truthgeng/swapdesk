@@ -64,7 +64,7 @@ export default async function QuotePage({ params }: Props) {
     <main className="mx-auto max-w-md pb-32">
       <header className="flex items-center justify-between px-5 pb-2 pt-5">
         <div>
-          <div className="text-xs font-medium uppercase tracking-wider text-muted">Swap quote</div>
+          <div className="text-xs font-medium text-muted">Swap quote</div>
           <div className="num text-2xl font-extrabold">#{quote.id}</div>
         </div>
         {closed ? (
@@ -80,22 +80,22 @@ export default async function QuotePage({ params }: Props) {
         )}
       </header>
 
-      <section className={`mx-5 mt-3 overflow-hidden rounded-[2rem] ${expired || closed ? "bg-line" : "bg-ink"} text-white`}>
+      <section className={`mx-5 mt-3 overflow-hidden rounded-[2rem] ${expired || closed ? "bg-line opacity-80" : "glass"} text-ink`}>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-5">
           <div className="text-center">
             <PhoneArt modelId={s.customerPhone.modelId} colour="grey" className="mx-auto h-24" />
-            <div className="mt-2 text-xs text-white/60">Your phone</div>
+            <div className="mt-2 text-xs text-muted">Your phone</div>
             <div className="text-sm font-semibold leading-tight">{yours}</div>
           </div>
           <svg viewBox="0 0 24 24" className="size-6 text-lime" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           <div className="text-center">
             <PhoneArt modelId={s.newPhone.modelId} colour={s.newPhone.colour} className="mx-auto h-24" />
-            <div className="mt-2 text-xs text-white/60">{GRADE_LABELS[s.newPhone.grade]}</div>
+            <div className="mt-2 text-xs text-muted">{GRADE_LABELS[s.newPhone.grade]}</div>
             <div className="text-sm font-semibold leading-tight">{theirs}</div>
           </div>
         </div>
-        <div className="mx-3 mb-3 mt-5 rounded-3xl bg-lime px-5 py-4 text-ink">
-          <div className="text-xs font-semibold uppercase tracking-wider">{quote.topUp >= 0 ? "You pay the shop" : "The shop pays you"}</div>
+        <div className="mx-3 mb-3 mt-5 rounded-3xl bg-lime px-5 py-4 text-night lime-glow">
+          <div className="text-xs font-semibold">{quote.topUp >= 0 ? "You pay the shop" : "The shop pays you"}</div>
           <div className="num text-4xl font-extrabold">{formatNaira(Math.abs(quote.topUp))}</div>
           <div className="mt-1 text-xs">plus your {yours}</div>
         </div>
@@ -112,7 +112,7 @@ export default async function QuotePage({ params }: Props) {
 
       <section className="mt-6 px-5">
         <h2 className="mb-2 font-display text-base font-bold">Breakdown</h2>
-        <div className="space-y-2 rounded-3xl border border-line bg-card p-4 text-sm">
+        <div className="space-y-2 rounded-3xl glass p-4 text-sm">
           <Row label={`${yours}, clean`} value={formatNaira(r.cleanValue)} />
           {r.lines.map((l) => (
             <Row key={l.key} label={l.label} value={`${l.amount >= 0 ? "−" : "+"} ${formatNaira(Math.abs(l.amount))}`} muted />
@@ -137,7 +137,7 @@ export default async function QuotePage({ params }: Props) {
 
       <section className="mt-6 px-5">
         <h2 className="mb-2 font-display text-base font-bold">Where to go</h2>
-        <div className="rounded-3xl border border-line bg-card p-4 text-sm">
+        <div className="rounded-3xl glass p-4 text-sm">
           <div className="font-semibold">{shop.name}</div>
           <div className="text-muted">{shop.address}</div>
           {shop.hours && <div className="text-muted">{shop.hours}</div>}
@@ -157,7 +157,7 @@ export default async function QuotePage({ params }: Props) {
           <div className="mx-auto max-w-md px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
             <a
               href={waLink(shop.whatsapp, message)}
-              className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand font-semibold text-white transition active:scale-[0.98]"
+              className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand font-semibold text-night transition active:scale-[0.98]"
             >
               <WhatsAppIcon /> Send quote to {shop.name}
             </a>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { redirect } from "next/navigation";
 import { sessionShopId } from "@/lib/auth";
 import { APP_NAME } from "@/lib/brand";
@@ -13,8 +14,8 @@ export default async function LoginPage() {
   await ensureDemoShop();
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col px-5 py-8">
-      <Link href="/" className="font-display text-lg font-extrabold">
-        {APP_NAME}
+      <Link href="/" className="self-start" aria-label={`${APP_NAME} home`}>
+        <Logo />
       </Link>
       <h1 className="mt-10 font-display text-3xl font-extrabold leading-tight tracking-tight">Open your swap desk</h1>
       <p className="mt-2 text-sm text-muted">Enter your shop link or name and your PIN.</p>

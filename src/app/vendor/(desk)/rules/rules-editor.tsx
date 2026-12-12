@@ -69,7 +69,7 @@ export function RulesEditor({ initial }: { initial: SwapRules }) {
               key={b}
               type="button"
               onClick={() => setBrand(b)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold ${brand === b ? "bg-ink text-white" : "border border-line bg-card"}`}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold ${brand === b ? "bg-lime text-night" : "border border-line bg-card"}`}
             >
               {b}
             </button>
@@ -85,7 +85,7 @@ export function RulesEditor({ initial }: { initial: SwapRules }) {
 
         <ul className="mt-3 space-y-2">
           {models.map((p) => (
-            <li key={p.id} className="rounded-3xl border border-line bg-card p-3">
+            <li key={p.id} className="rounded-3xl glass p-3">
               <div className="text-sm font-semibold">
                 {p.name} <span className="font-normal text-muted">· {p.year}</span>
               </div>
@@ -127,7 +127,7 @@ export function RulesEditor({ initial }: { initial: SwapRules }) {
       <section className="mt-8">
         <h2 className="font-display text-xl font-extrabold tracking-tight">Deductions</h2>
         <p className="mt-1 text-sm text-muted">Taken off the clean price when the customer says their phone has this. Set 0 to ignore.</p>
-        <ul className="mt-3 divide-y divide-line rounded-3xl border border-line bg-card">
+        <ul className="mt-3 divide-y divide-line rounded-3xl glass">
           {DEDUCTION_KEYS.map((k) => {
             const d = deductions[k] ?? { kind: "amount", value: 0 };
             return (
@@ -140,7 +140,7 @@ export function RulesEditor({ initial }: { initial: SwapRules }) {
                       type="button"
                       onClick={() => setDeduction(k, { kind, value: d.value })}
                       aria-pressed={d.kind === kind}
-                      className={`px-2.5 py-1 ${d.kind === kind ? "bg-ink text-white" : ""}`}
+                      className={`px-2.5 py-1 ${d.kind === kind ? "bg-lime text-night" : ""}`}
                     >
                       {kind === "amount" ? "₦" : "%"}
                     </button>
@@ -161,7 +161,7 @@ export function RulesEditor({ initial }: { initial: SwapRules }) {
       </section>
 
       <section className="mt-6 grid grid-cols-2 gap-3">
-        <label className="rounded-3xl border border-line bg-card p-4">
+        <label className="rounded-3xl glass p-4">
           <span className="block text-sm font-semibold">Lowest value</span>
           <span className="block text-xs text-muted">% of clean price, however bad</span>
           <div className="mt-2 flex items-center gap-1">
@@ -169,7 +169,7 @@ export function RulesEditor({ initial }: { initial: SwapRules }) {
             <span className="text-sm font-semibold">%</span>
           </div>
         </label>
-        <label className="rounded-3xl border border-line bg-card p-4">
+        <label className="rounded-3xl glass p-4">
           <span className="block text-sm font-semibold">Round down to</span>
           <span className="block text-xs text-muted">Keeps quotes neat</span>
           <select value={roundTo} onChange={(e) => { setRoundTo(Number(e.target.value)); touch(); }} className="mt-2 w-full rounded-xl border border-line bg-paper px-2 py-1.5 text-sm font-semibold">
@@ -185,7 +185,7 @@ export function RulesEditor({ initial }: { initial: SwapRules }) {
       <div className="fixed inset-x-0 bottom-[68px] z-10 px-5 pb-3">
         <div className="mx-auto max-w-md">
           {msg && (
-            <p role={msg.error ? "alert" : "status"} className={`mb-2 rounded-2xl px-4 py-2.5 text-sm font-semibold ${msg.error ? "bg-warn-soft text-warn" : "bg-lime text-ink"}`}>
+            <p role={msg.error ? "alert" : "status"} className={`mb-2 rounded-2xl px-4 py-2.5 text-sm font-semibold ${msg.error ? "bg-warn-soft text-warn" : "bg-lime text-night"}`}>
               {msg.error ?? msg.ok}
             </p>
           )}
@@ -194,7 +194,7 @@ export function RulesEditor({ initial }: { initial: SwapRules }) {
               type="button"
               onClick={save}
               disabled={pending}
-              className="w-full rounded-full bg-ink px-5 py-3.5 text-base font-semibold text-white shadow-lg transition active:scale-[0.98] disabled:opacity-60"
+              className="w-full rounded-full bg-lime px-5 py-3.5 text-base font-semibold text-night shadow-lg transition active:scale-[0.98] disabled:opacity-60"
             >
               {pending ? "Saving…" : "Save prices"}
             </button>

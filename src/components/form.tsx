@@ -37,7 +37,7 @@ export function Submit({ children, pending: pendingText = "Saving…", busy, cla
     <button
       type="submit"
       disabled={pending}
-      className={`w-full rounded-full bg-ink px-5 py-3.5 text-base font-semibold text-white transition active:scale-[0.98] disabled:opacity-60 ${className}`}
+      className={`w-full rounded-full bg-lime px-5 py-3.5 text-base font-semibold text-night transition active:scale-[0.98] disabled:opacity-60 ${className}`}
     >
       {pending ? pendingText : children}
     </button>
@@ -53,7 +53,7 @@ export function FormMessage({ state }: { state?: { error?: string; ok?: string }
     );
   if (state?.ok)
     return (
-      <p role="status" className="rounded-2xl bg-lime px-4 py-3 text-sm font-semibold text-ink">
+      <p role="status" className="rounded-2xl bg-lime px-4 py-3 text-sm font-semibold text-night">
         {state.ok}
       </p>
     );

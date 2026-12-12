@@ -37,7 +37,7 @@ export default async function ShopPage({ params }: Props) {
         <ShopBadge name={shop.name} city={shop.city} hours={shop.hours} />
         <a
           href={waLink(shop.whatsapp, `Hi ${shop.name}, I have a question about a phone.`)}
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-white"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-night"
           aria-label={`Message ${shop.name} on WhatsApp`}
         >
           <WhatsAppIcon />
@@ -48,7 +48,7 @@ export default async function ShopPage({ params }: Props) {
         <h1 className="font-display text-[2rem] font-extrabold leading-[1.05] tracking-tight">
           Swap your phone.
           <br />
-          <span className="text-brand">Know the top-up</span> before you leave home.
+          <span className="text-muted">Know the top-up before you leave home.</span>
         </h1>
         <p className="mt-3 text-sm text-muted">
           Pick a phone below, tell us about yours, and get a fixed quote you can bring to the shop.
@@ -72,9 +72,9 @@ export default async function ShopPage({ params }: Props) {
                 <li key={item.id} className="rise" style={{ animationDelay: `${i * 40}ms` }}>
                   <Link
                     href={`/s/${shop.slug}/${item.id}`}
-                    className="flex h-full flex-col rounded-3xl border border-line bg-card p-3 transition active:scale-[0.98]"
+                    className="flex h-full flex-col rounded-3xl glass p-3 transition active:scale-[0.98]"
                   >
-                    <div className="relative grid h-36 place-items-center rounded-2xl bg-paper">
+                    <div className="relative grid h-36 place-items-center rounded-2xl tile">
                       <PhoneArt modelId={item.modelId} colour={item.colour} className="h-28 drop-shadow-md" />
                       <span className="absolute bottom-2 left-2">
                         <Chip tone={item.grade === "new" ? "lime" : "plain"}>{GRADE_LABELS[item.grade]}</Chip>
@@ -94,15 +94,15 @@ export default async function ShopPage({ params }: Props) {
         )}
       </section>
 
-      <section className="mx-5 mt-8 rounded-3xl bg-ink p-5 text-white">
+      <section className="mx-5 mt-8 glass rounded-3xl p-5">
         <h2 className="font-display text-lg font-bold">How the swap works</h2>
-        <ol className="mt-3 space-y-2 text-sm text-white/80">
+        <ol className="mt-3 space-y-2 text-sm text-muted">
           <li><span className="font-semibold text-lime">1.</span> Pick the phone you want.</li>
           <li><span className="font-semibold text-lime">2.</span> Tell us your phone&apos;s model and condition.</li>
           <li><span className="font-semibold text-lime">3.</span> Get your top-up and a quote link for the shop.</li>
           <li><span className="font-semibold text-lime">4.</span> Bring your phone, pay the top-up, leave with the new one.</li>
         </ol>
-        {shop.address && <p className="mt-4 text-xs text-white/60">{shop.address}</p>}
+        {shop.address && <p className="mt-4 text-xs text-muted">{shop.address}</p>}
       </section>
       <Footer />
     </main>

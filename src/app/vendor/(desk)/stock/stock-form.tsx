@@ -48,7 +48,7 @@ export function StockForm({ item }: { item?: StockItem }) {
         <legend className="mb-1.5 text-sm font-semibold">Condition</legend>
         <div className="grid grid-cols-3 gap-2">
           {(Object.keys(GRADE_LABELS) as Grade[]).map((g) => (
-            <label key={g} className={`cursor-pointer rounded-2xl border px-2 py-3 text-center text-sm font-semibold ${grade === g ? "border-ink bg-ink text-white" : "border-line bg-card"}`}>
+            <label key={g} className={`cursor-pointer rounded-2xl border px-2 py-3 text-center text-sm font-semibold ${grade === g ? "border-lime/70 bg-lime/10 text-lime" : "border-line bg-card"}`}>
               <input type="radio" name="grade" value={g} checked={grade === g} onChange={() => setGrade(g)} className="sr-only" />
               {GRADE_LABELS[g]}
             </label>
