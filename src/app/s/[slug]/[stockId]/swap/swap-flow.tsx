@@ -11,7 +11,6 @@ import { PHONES, getPhone, storageLabel } from "@/lib/phones";
 import {
   computeQuote,
   formatNaira,
-  valueKey,
   type BodyCondition,
   type CustomerPhone,
   type ScreenCondition,

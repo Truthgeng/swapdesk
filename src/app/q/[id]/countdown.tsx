@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 function left(ms: number) {
   if (ms <= 0) return null;
@@ -10,14 +10,15 @@ function left(ms: number) {
   return h > 0 ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m ${String(s).padStart(2, "0")}s`;
 }
 
+function subscribe(tick: () => void) {
+  const t = setInterval(tick, 1000);
+  return () => clearInterval(t);
+}
+
 export function Countdown({ expiresAt }: { expiresAt: string }) {
   const end = new Date(expiresAt).getTime();
-  const [now, setNow] = useState<number | null>(null);
-  useEffect(() => {
-    setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, []);
+  const sec = useSyncExternalStore(subscribe, () => Math.floor(Date.now() / 1000), () => null);
+  const now = sec === null ? null : sec * 1000;
   if (now === null) return <span className="num">…</span>;
   const text = left(end - now);
   if (!text) return <span>Expired</span>;

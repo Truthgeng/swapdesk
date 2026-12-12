@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Every page reads live shop data, so pages render per request.
   cacheComponents: false,
+  // The WhatsApp preview image reads these fonts from disk at runtime.
+  outputFileTracingIncludes: {
+    "/q/[id]/opengraph-image": ["./assets/fonts/**"],
+  },
   turbopack: {
     rules: {
       "*.css": {
