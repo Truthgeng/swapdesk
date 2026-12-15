@@ -4,7 +4,7 @@ Zura Hack Beta Edition, Fintech and payments track. All code was written during 
 
 ## The problem
 
-Most phone upgrades in Nigeria are swaps. You bring your old iPhone 11, add money, and leave with an iPhone 13. The deal starts in a vendor's Instagram or WhatsApp DMs, and it goes like this:
+Most gadget upgrades in Nigeria are swaps. You bring your old iPhone 11, add money, and leave with an iPhone 13. The deal starts in a vendor's Instagram or WhatsApp DMs, and it goes like this:
 
 - "How much to swap my 11 for the 13?"
 - "Send pictures. What's the battery health? Any fault? iCloud off?"
@@ -16,14 +16,23 @@ Vendors answer the same questions all day. Customers travel without knowing what
 
 Each vendor gets one link. A customer:
 
-1. Picks a phone from the vendor's stock, with specs, condition (brand new, UK used, Naija used), battery health and price.
-2. Answers 8 tap-only questions about their own phone.
+1. Picks a phone, iPad or MacBook from the vendor's stock, with specs, condition (brand new, UK used, Naija used), battery health and price.
+2. Answers 8 tap-only questions about their own device, and can add its IMEI or serial number and up to 3 photos.
 3. Sees both phones side by side, with what they gain (camera, chip, screen, battery, storage).
 4. Gets the top-up in naira, with each deduction explained in plain words.
 5. Gets a quote link with a short code that holds for 48 hours, and sends it to the vendor on WhatsApp in one tap. The link opens with a preview card showing the top-up.
 6. Comes to the shop, pays, and picks up the phone.
 
 The vendor sets the prices: what they pay for each clean model and storage, what they take off for each fault, the lowest value they'll ever give, and the rounding. Quotes come into a simple desk where the vendor marks "customer is here", "swap done" or "cancelled". A finished swap takes the phone off the shop page.
+
+More that came out of talking to how vendors actually work:
+
+- **Cash offer:** a customer who only wants to sell gets an offer at the shop's cash percentage of the swap value (90% by default).
+- **Mine isn't listed:** a customer whose model isn't priced tells the shop, and the vendor sees a "Customers asked about" list of what people want to swap.
+- **IMEI receipt:** when the vendor marks a swap done, they enter the IMEI of the device going home (checked with the Luhn digit), and the customer gets a receipt page.
+- **Move prices:** when the dollar moves, the vendor moves all swap prices, stock prices or both up or down by a percentage in one go. Quotes already sent keep their price.
+- **Share cards and QR poster:** every item has a 1080x1920 story card with a QR code for WhatsApp status and Instagram, and the shop gets a printable A4 QR poster for the counter.
+- **Pidgin:** the whole customer side switches between English and Nigerian Pidgin.
 
 Phones still signed in to iCloud or Google get no quote, because a locked phone has no resale value. That rule protects the vendor from the most common swap scam.
 
@@ -33,11 +42,10 @@ Next.js 16 with server actions, React 19, TypeScript, Tailwind CSS v4, Supabase 
 
 ## What's next
 
-- Photos of each phone from the vendor's camera roll
-- A rate-tied price list, so prices follow the naira without editing every phone
-- Deposits to hold a phone, paid through a local payment provider
-- More vendors per shop, and a weekly swap report
+- A rate-tied price list, so prices follow the naira automatically instead of by hand
+- More staff logins per shop, and a weekly swap report
+- Delivery and pickup booking for customers outside the vendor's city
 
 ## Tools and credits
 
-Next.js, React, Tailwind CSS, Supabase (supabase-js), Vitest, Vercel, Playwright for screen tests, Inter and Bricolage Grotesque fonts (SIL Open Font License). Written with help from Claude Code.
+Next.js, React, Tailwind CSS, Supabase (supabase-js), Vitest, Vercel, Playwright for screen tests, Inter and Bricolage Grotesque fonts (SIL Open Font License), qrcode for QR codes. Written with help from Claude Code.

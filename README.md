@@ -6,11 +6,13 @@ In Nigeria, most phone upgrades are swaps: you bring your old phone, add money, 
 
 SwapDesk gives each vendor one link for their bio:
 
-1. The customer sees the phones in stock, with specs and price.
+1. The customer sees the phones, iPads and MacBooks in stock, with specs and price, in English or Pidgin.
 2. They pick one and answer 8 quick questions about their own phone (model, storage, battery health, screen, body, Face ID or fingerprint, iCloud or Google account, past repairs, box).
 3. They see both phones side by side, then the top-up they pay, with every deduction explained.
 4. They get a quote link with a short code (like `#J25WCP`) that holds for 48 hours and opens on WhatsApp with a preview card.
-5. They come to the shop, pay the top-up and pick up the phone. The vendor marks the swap done.
+5. They come to the shop, pay the top-up and pick up the phone. The vendor marks the swap done with the IMEI of the device going home, and the customer gets a receipt.
+
+A customer can also get a cash offer instead of a swap, or tell the shop about a model it doesn't price yet. Each item has a shareable story card, and the shop has a printable QR poster.
 
 The vendor sets their own prices: what they pay for each clean model and storage, what they take off for each fault (in naira or %), the lowest they'll ever value a phone at, and how quotes round.
 
@@ -30,7 +32,7 @@ The sample shop and its prices are made-up figures for the demo.
 - **next/og** for the WhatsApp and X preview image of each quote
 - Vendor PINs are hashed with scrypt; logins are signed, httpOnly cookies
 - The quote maths (`src/lib/quote.ts`) is pure TypeScript, shared by the live preview in the browser and the server that saves the quote, so the number the customer sees is the number that's stored. It has unit tests (`npm test`).
-- Phone specs for 51 models popular in Nigeria live in `src/lib/phones.ts`
+- Specs for 70 phone, iPad and MacBook models popular in Nigeria live in `src/lib/phones.ts`
 
 ```
 src/lib/quote.ts        quote maths (tested)
