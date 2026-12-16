@@ -7,7 +7,7 @@ import { APP_NAME } from "@/lib/brand";
 import { DEMO_PIN, DEMO_SLUG, ensureDemoShop } from "@/lib/demo";
 import { LoginForm } from "./login-form";
 
-export const metadata: Metadata = { title: `Vendor login · ${APP_NAME}` };
+export const metadata: Metadata = { title: "Vendor login" };
 
 export default async function LoginPage() {
   if (await sessionShopId()) redirect("/vendor");

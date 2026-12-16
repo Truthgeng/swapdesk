@@ -4,7 +4,7 @@ import { Logo } from "@/components/logo";
 import { APP_NAME } from "@/lib/brand";
 import { StartForm } from "./start-form";
 
-export const metadata: Metadata = { title: `Set up your shop · ${APP_NAME}` };
+export const metadata: Metadata = { title: "Set up your shop" };
 
 export default function StartPage() {
   return (
