@@ -5,6 +5,7 @@ import { MARKET_PRICES_AS_OF, MARKET_VALUES } from "./market";
 import type { SwapRules } from "./quote";
 import { getStore } from "./store";
 import { normaliseWhatsapp } from "./ids";
+import { DEMO_LOGO } from "./logo";
 import type { NewStock, Shop } from "./types";
 
 // A made-up Asaba gadget shop so the app can be tried without signing up.
@@ -25,6 +26,7 @@ export const DEMO_PRICES_AS_OF = MARKET_PRICES_AS_OF;
 
 export const DEMO_RULES: SwapRules = {
   ...DEFAULT_RULES,
+  logo: DEMO_LOGO,
   pricesAsOf: DEMO_PRICES_AS_OF,
   values: MARKET_VALUES,
 };
@@ -116,9 +118,15 @@ export function ensureDemoShop(): Promise<Shop> {
       // DEMO_WHATSAPP can be set after the sample shop was made. Keep the shop in step with it.
       const wanted = normaliseWhatsapp(process.env.DEMO_WHATSAPP ?? "");
       let shop = existing;
+      if (!shop.rules.logo) {
+        // The sample shop's logo, added after the shop was made.
+        const rules = { ...shop.rules, logo: DEMO_LOGO };
+        await store.updateShop(shop.id, { rules });
+        shop = { ...shop, rules };
+      }
       if (wanted && wanted !== existing.whatsapp) {
         await store.updateShop(existing.id, { whatsapp: wanted });
-        shop = { ...existing, whatsapp: wanted };
+        shop = { ...shop, whatsapp: wanted };
       }
       return refreshPrices(await addGadgets(shop));
     }

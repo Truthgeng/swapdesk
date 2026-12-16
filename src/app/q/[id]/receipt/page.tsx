@@ -1,4 +1,6 @@
+import { ShopLogo } from "@/components/ui";
 import Link from "next/link";
+import { shopLogo } from "@/lib/logo";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { LogoMark } from "@/components/logo";
@@ -53,9 +55,12 @@ export default async function ReceiptPage({ params }: Props) {
 
       <article className="rounded-[1.75rem] bg-[#f6f7f2] p-6 text-sm text-neutral-800 shadow-2xl print:rounded-none print:shadow-none">
         <header className="flex items-start justify-between gap-4 border-b border-dashed border-neutral-300 pb-4">
-          <div>
-            <div className="font-display text-xl font-extrabold text-neutral-950">{shop.name}</div>
-            <div className="text-xs text-neutral-500">{[shop.address, shop.city].filter(Boolean).join(", ")}</div>
+          <div className="flex items-center gap-3">
+            <ShopLogo name={shop.name} logo={shopLogo(shop)} className="size-11 text-sm" />
+            <div>
+              <div className="font-display text-xl font-extrabold text-neutral-950">{shop.name}</div>
+              <div className="text-xs text-neutral-500">{[shop.address, shop.city].filter(Boolean).join(", ")}</div>
+            </div>
           </div>
           <div className="text-right">
             <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{sell ? "Sale receipt" : "Swap receipt"}</div>

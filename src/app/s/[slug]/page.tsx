@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { shopLogo } from "@/lib/logo";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { StockImage } from "@/components/stock-image";
@@ -40,7 +41,7 @@ export default async function ShopPage({ params }: Props) {
   return (
     <main className="mx-auto max-w-md">
       <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-paper/90 px-5 py-3 backdrop-blur">
-        <ShopBadge name={shop.name} city={shop.city} hours={shop.hours} />
+        <ShopBadge name={shop.name} city={shop.city} hours={shop.hours} logo={shopLogo(shop)} />
         <div className="flex shrink-0 items-center gap-2">
         <LangToggle lang={lang} />
         <a

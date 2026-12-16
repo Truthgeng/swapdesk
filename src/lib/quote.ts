@@ -72,6 +72,7 @@ export type SwapRules = {
   marketAsOf?: string; // the set of starting market prices the shop was filled with, if any
   pricesCheckedAt?: string; // when the vendor first saved their swap prices
   customModels?: PhoneModel[];
+  logo?: string; // the shop's logo picture, see src/lib/logo.ts
   movedAt?: string; // last time every price was moved by a percent // models the vendor added that aren't in the built-in list
 };
 

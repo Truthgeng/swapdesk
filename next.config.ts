@@ -13,8 +13,8 @@ const nextConfig: NextConfig = {
   },
   // The WhatsApp preview image reads these fonts from disk at runtime.
   outputFileTracingIncludes: {
-    "/q/[id]/opengraph-image": ["./assets/fonts/**"],
-    "/s/[slug]/[stockId]/card": ["./assets/fonts/**"],
+    "/q/[id]/opengraph-image": ["./assets/fonts/**", "./public/shops/**"],
+    "/s/[slug]/[stockId]/card": ["./assets/fonts/**", "./public/shops/**"],
   },
   turbopack: {
     rules: {

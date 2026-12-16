@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { shopLogo } from "@/lib/logo";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { PhoneArt } from "@/components/phone-art";
-import { Chip, Footer, waLink, WhatsAppIcon } from "@/components/ui";
+import { Chip, Footer, ShopLogo, waLink, WhatsAppIcon } from "@/components/ui";
 import { phoneTitle } from "@/lib/compare";
 import { biometricName, deviceWord, getPhone } from "@/lib/phones";
 import { formatNaira } from "@/lib/quote";
@@ -195,8 +196,11 @@ export default async function QuotePage({ params }: Props) {
       <section className="mt-6 px-5">
         <h2 className="mb-2 font-display text-base font-bold">{t.whereToGo}</h2>
         <div className="rounded-3xl glass p-4 text-sm">
-          <div className="font-semibold">{shop.name}</div>
-          <div className="text-muted">{shop.address}</div>
+          <div className="flex items-center gap-2.5 font-semibold">
+            <ShopLogo name={shop.name} logo={shopLogo(shop)} className="size-9 text-xs" />
+            {shop.name}
+          </div>
+          <div className="mt-1 text-muted">{shop.address}</div>
           {shop.hours && <div className="text-muted">{shop.hours}</div>}
           {shop.mapUrl && (
             <a href={shop.mapUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block font-semibold text-brand underline underline-offset-2">

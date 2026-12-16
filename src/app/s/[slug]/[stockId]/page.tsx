@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { shopLogo } from "@/lib/logo";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { StockImage } from "@/components/stock-image";
-import { Chip, Footer, waLink, WhatsAppIcon } from "@/components/ui";
+import { Chip, Footer, ShopLogo, waLink, WhatsAppIcon } from "@/components/ui";
 import { batteryText, biometricName, cameraText, deviceWord, getPhone, kindOf, storageLabel } from "@/lib/phones";
 import { formatNaira } from "@/lib/quote";
 import { getStore } from "@/lib/store";
@@ -62,7 +63,10 @@ export default async function PhonePage({ params }: Props) {
         <Link href={`/s/${shop.slug}`} className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-card" aria-label={t.backToShop}>
           <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18l-6-6 6-6" /></svg>
         </Link>
-        <span className="min-w-0 flex-1 truncate text-sm font-medium text-muted">{shop.name}</span>
+        <span className="flex min-w-0 flex-1 items-center gap-2">
+          <ShopLogo name={shop.name} logo={shopLogo(shop)} className="size-7 text-[0.65rem]" />
+          <span className="truncate text-sm font-medium text-muted">{shop.name}</span>
+        </span>
         <LangToggle lang={lang} />
       </header>
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { APP_NAME } from "@/lib/brand";
 import { LogoMark } from "./logo";
+import { initialsOf } from "@/lib/logo";
 
 export function Chip({ children, tone = "plain" }: { children: React.ReactNode; tone?: "plain" | "lime" | "brand" | "warn" | "dark" }) {
   const tones = {
@@ -23,16 +24,23 @@ export function Footer() {
   );
 }
 
-export function ShopBadge({ name, city, hours }: { name: string; city: string; hours: string }) {
-  const initials = name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
+// The shop's logo in a circle, or its initials when it has none.
+export function ShopLogo({ name, logo, className = "size-11 text-base" }: { name: string; logo?: string | null; className?: string }) {
+  if (logo) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={logo} alt={`${name} logo`} className={`${className} shrink-0 rounded-full border border-lime/25 object-cover`} />;
+  }
+  return (
+    <div aria-hidden className={`${className} grid shrink-0 place-items-center rounded-full border border-lime/25 bg-raised font-display font-bold text-lime`}>
+      {initialsOf(name)}
+    </div>
+  );
+}
+
+export function ShopBadge({ name, city, hours, logo }: { name: string; city: string; hours: string; logo?: string | null }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <div className="grid size-11 shrink-0 place-items-center rounded-2xl border border-lime/25 bg-raised font-display text-base font-bold text-lime">{initials}</div>
+      <ShopLogo name={name} logo={logo} />
       <div className="min-w-0">
         <div className="truncate font-display text-lg font-bold leading-tight">{name}</div>
         <div className="truncate text-xs text-muted">

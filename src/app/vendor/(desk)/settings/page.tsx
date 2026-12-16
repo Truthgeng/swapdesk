@@ -5,6 +5,8 @@ import { DEMO_SLUG } from "@/lib/demo";
 import { RecoveryForm } from "./recovery-form";
 import { logout, markShared } from "../../actions";
 import { SettingsForm } from "./settings-form";
+import { LogoForm } from "./logo-form";
+import { shopLogo } from "@/lib/logo";
 import { CopyLink } from "@/app/q/[id]/copy-link";
 
 export default async function SettingsPage() {
@@ -45,7 +47,8 @@ export default async function SettingsPage() {
           </>
         )}
       </section>
-      <SettingsForm shop={{ name: shop.name, whatsapp: shop.whatsapp, address: shop.address, city: shop.city, hours: shop.hours, mapUrl: shop.mapUrl ?? "", quoteValidHours: shop.quoteValidHours }} />
+      <LogoForm name={shop.name} logo={shopLogo(shop)} locked={shop.slug === DEMO_SLUG} />
+      <SettingsForm locked={shop.slug === DEMO_SLUG} shop={{ name: shop.name, whatsapp: shop.whatsapp, address: shop.address, city: shop.city, hours: shop.hours, mapUrl: shop.mapUrl ?? "", quoteValidHours: shop.quoteValidHours }} />
       <form action={logout} className="mt-3 pb-6">
         <button className="w-full rounded-full border border-line py-3 text-sm font-semibold">Log out</button>
       </form>

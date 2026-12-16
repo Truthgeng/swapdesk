@@ -1,4 +1,6 @@
+import { ShopLogo } from "@/components/ui";
 import Link from "next/link";
+import { shopLogo } from "@/lib/logo";
 import type { Metadata } from "next";
 import { LogoMark } from "@/components/logo";
 import { APP_NAME } from "@/lib/brand";
@@ -41,7 +43,8 @@ export default async function PosterPage() {
           <LogoMark className="size-6" />
           {APP_NAME}
         </div>
-        <h1 className="mt-[5%] font-display text-[clamp(1.9rem,7.5vw,3.6rem)] font-extrabold leading-[1.02] tracking-tight">
+        <ShopLogo name={shop.name} logo={shopLogo(shop)} className="mt-[5%] size-[clamp(4.5rem,16vw,7rem)] text-2xl" />
+        <h1 className="mt-[3%] font-display text-[clamp(1.9rem,7.5vw,3.6rem)] font-extrabold leading-[1.02] tracking-tight">
           Swap your phone
           <br />
           at {shop.name}

@@ -5,12 +5,12 @@ import { saveSettings } from "../../actions";
 
 type S = { name: string; whatsapp: string; address: string; city: string; hours: string; mapUrl: string; quoteValidHours: number };
 
-export function SettingsForm({ shop }: { shop: S }) {
+export function SettingsForm({ shop, locked = false }: { shop: S; locked?: boolean }) {
   const { state, onSubmit, pending } = useFormAction(saveSettings);
   return (
     <form onSubmit={onSubmit} className="mt-6 space-y-4">
-      <Field label="Shop name">
-        <input name="name" required maxLength={60} defaultValue={shop.name} className={inputCls} />
+      <Field label="Shop name" hint={locked ? "The sample shop keeps its name." : undefined}>
+        <input name="name" required maxLength={60} defaultValue={shop.name} readOnly={locked} className={`${inputCls} ${locked ? "opacity-60" : ""}`} />
       </Field>
       <Field label="WhatsApp number" hint="Quotes arrive here.">
         <input name="whatsapp" required inputMode="tel" defaultValue={`+${shop.whatsapp}`} className={inputCls} />

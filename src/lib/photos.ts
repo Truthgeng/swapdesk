@@ -97,3 +97,15 @@ export async function stockPhotoBytes(url: string | null): Promise<Uint8Array | 
   const m = url ? /^\/api\/stock-photos\/([^/]+)\/([a-f0-9]{16})$/.exec(url) : null;
   return m ? getStockPhoto(m[1], m[2]) : null;
 }
+
+// The shop's logo as a data address, for the share card and quote preview pictures.
+// A built-in logo is read from public/shops (next.config.ts ships those files with these routes).
+export async function logoDataUri(logo: string | null): Promise<string | null> {
+  if (!logo) return null;
+  try {
+    const bytes = logo.startsWith("/shops/") ? new Uint8Array(await fs.readFile(path.join(process.cwd(), "public", logo))) : await stockPhotoBytes(logo);
+    return bytes ? `data:image/jpeg;base64,${Buffer.from(bytes).toString("base64")}` : null;
+  } catch {
+    return null;
+  }
+}

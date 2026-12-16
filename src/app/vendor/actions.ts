@@ -139,7 +139,8 @@ export async function saveSettings(_: FormState, f: FormData): Promise<FormState
     mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${str(f, "address")} ${str(f, "city")}`)}`;
   }
   await getStore().updateShop(shop.id, {
-    name,
+    // The sample shop keeps its name so the demo stays the same for everyone.
+    name: shop.slug === DEMO_SLUG ? shop.name : name,
     whatsapp,
     address: str(f, "address", 120),
     city: str(f, "city", 40),
@@ -150,6 +151,27 @@ export async function saveSettings(_: FormState, f: FormData): Promise<FormState
   });
   revalidatePath("/vendor", "layout");
   return { ok: "Saved." };
+}
+
+// The shop's logo. The picture is uploaded first, like a stock photo, and its address saved here.
+export async function saveLogo(url: string): Promise<FormState> {
+  const shop = await requireShop();
+  if (shop.slug === DEMO_SLUG) return { error: "The sample shop keeps its logo. Make your own shop to add yours." };
+  const logo = parseStockPhotoPath(String(url ?? ""), shop.id);
+  if (!logo) return { error: "That picture didn't upload. Try again." };
+  await getStore().updateShop(shop.id, { rules: { ...shop.rules, logo } });
+  revalidatePath("/vendor", "layout");
+  return { ok: "Logo saved." };
+}
+
+export async function removeLogo(): Promise<FormState> {
+  const shop = await requireShop();
+  if (shop.slug === DEMO_SLUG) return { error: "The sample shop keeps its logo. Make your own shop to add yours." };
+  const rules = { ...shop.rules };
+  delete rules.logo;
+  await getStore().updateShop(shop.id, { rules });
+  revalidatePath("/vendor", "layout");
+  return { ok: "Logo removed. Your initials show instead." };
 }
 
 // A model that isn't on the built-in list, added by the vendor for their own shop.
@@ -332,7 +354,7 @@ export async function saveRules(input: SwapRules): Promise<{ ok: boolean; error?
   const roundTo = [1, 1000, 5000, 10000].includes(Number(input.roundTo)) ? Number(input.roundTo) : 5000;
   const buysForCash = input.buysForCash !== false;
   const cashPercent = Math.min(100, Math.max(1, Math.round(Number(input.cashPercent) || 90)));
-  const keep = { pricesAsOf: shop.rules.pricesAsOf, sharedAt: shop.rules.sharedAt, marketAsOf: shop.rules.marketAsOf, customModels: shop.rules.customModels, movedAt: shop.rules.movedAt };
+  const keep = { pricesAsOf: shop.rules.pricesAsOf, sharedAt: shop.rules.sharedAt, marketAsOf: shop.rules.marketAsOf, customModels: shop.rules.customModels, movedAt: shop.rules.movedAt, logo: shop.rules.logo };
   const kept = Object.fromEntries(Object.entries(keep).filter(([, v]) => v));
   const pricesCheckedAt = shop.rules.pricesCheckedAt ?? new Date().toISOString();
   await getStore().updateShop(shop.id, { rules: { ...kept, pricesCheckedAt, values, deductions, floorPercent, roundTo, buysForCash, cashPercent } });

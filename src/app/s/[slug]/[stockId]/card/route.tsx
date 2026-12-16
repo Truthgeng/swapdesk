@@ -3,7 +3,8 @@ import { join } from "path";
 import { ImageResponse } from "next/og";
 import { PhoneArt } from "@/components/phone-art";
 import { batteryText, cameraText, getPhone, storageLabel } from "@/lib/phones";
-import { stockPhotoBytes } from "@/lib/photos";
+import { logoDataUri, stockPhotoBytes } from "@/lib/photos";
+import { initialsOf, shopLogo } from "@/lib/logo";
 import { formatNaira } from "@/lib/quote";
 import { qrDataUri } from "@/lib/qr";
 import { siteUrl } from "@/lib/site";
@@ -34,6 +35,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
   // The vendor's own photo of the item, when they added one.
   const photo = await stockPhotoBytes(item.photoUrl).catch(() => null);
   const photoUri = photo ? `data:image/jpeg;base64,${Buffer.from(photo).toString("base64")}` : null;
+  const logoUri = await logoDataUri(shopLogo(shop));
 
   const facts = [
     storageLabel(item.storageGb),
@@ -58,7 +60,17 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 40 }}>
-        <span style={{ fontFamily: "Bricolage", fontSize: 48 }}>{shop.name}</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+          {logoUri ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logoUri} alt="" width={96} height={96} style={{ borderRadius: 96, border: "2px solid rgba(215,242,92,0.4)" }} />
+          ) : (
+            <div style={{ display: "flex", width: 96, height: 96, borderRadius: 96, alignItems: "center", justifyContent: "center", border: "2px solid rgba(215,242,92,0.4)", color: "#d7f25c", fontFamily: "Bricolage", fontSize: 38 }}>
+              {initialsOf(shop.name)}
+            </div>
+          )}
+          <span style={{ fontFamily: "Bricolage", fontSize: 48 }}>{shop.name}</span>
+        </div>
         <span style={{ color: "rgba(255,255,255,0.6)" }}>{shop.city}</span>
       </div>
       <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center", position: "relative" }}>
