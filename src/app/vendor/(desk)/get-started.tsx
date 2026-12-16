@@ -21,11 +21,12 @@ export function GetStarted({ shop, stockCount, hasCustomers, link }: { shop: Sho
     },
     {
       key: "prices",
-      done: Object.values(shop.rules.values).some((v) => v > 0),
-      title: "Set your swap prices",
-      hint: "What you pay for each clean gadget a customer brings in. SwapDesk takes off for faults using your rules.",
+      // A shop filled with market prices still needs the vendor to look them over and save.
+      done: Boolean(shop.rules.pricesCheckedAt) || (!shop.rules.marketAsOf && Object.values(shop.rules.values).some((v) => v > 0)),
+      title: "Check your swap prices",
+      hint: "We filled in December 2026 market prices. Change them to what you pay for each clean gadget, then save.",
       href: "/vendor/rules",
-      cta: "Set prices",
+      cta: "Check prices",
     },
     {
       key: "recovery",

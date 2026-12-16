@@ -35,7 +35,8 @@ More that came out of talking to how vendors actually work:
 - **Pidgin:** the whole customer side switches between English and Nigerian Pidgin.
 - **Real photos:** the vendor adds a photo of the exact gadget they're selling when they add or edit stock. It shows on the shop, the item page and the share card. Items without one show a drawing of the model.
 - **This week:** the top of the vendor desk shows quotes in the last 7 days, how many became deals, and the gadgets customers asked for most.
-- **Get your shop ready:** a new vendor's desk shows a four-step checklist (add a gadget, set swap prices, save the PIN recovery code, share the link) that ticks itself off and goes away when done.
+- **Starting market prices:** a new shop starts with December 2026 Nigerian trade-in prices for every phone, iPad and MacBook in the list, so its link works from the first minute. The Swap prices screen says these are starting prices to adjust. A shop made before this gets a one-tap "Fill with market prices" that fills only models it hasn't priced.
+- **Get your shop ready:** a new vendor's desk shows a four-step checklist (add a gadget, check swap prices, save the PIN recovery code, share the link) that ticks itself off and goes away when done.
 - **Forgot PIN:** every shop gets a one-time recovery code at sign-up. With it, the vendor sets a new PIN from the login page and gets a fresh code. Vendors can make a new code from the Shop tab.
 - **Spam guard:** one device can make 8 quotes per shop per hour, one network 30 (higher, since many people share an IP on mobile data), and a shop takes at most 120 an hour. A customer who hits the limit is told how many minutes to wait.
 
@@ -50,7 +51,7 @@ Next.js 16 with server actions, React 19, TypeScript, Tailwind CSS v4, Supabase 
 The demo shop (Nnebisi Gadget Hub) uses real Nigerian market prices, checked on Dec 16, 2026, so the quotes in the demo look like a real Asaba shop's:
 
 - Stock prices follow what Nigerian vendors list now: Ziggatech's UK used iPhone prices (Dec 11, 2026), Jiji listings for the iPhone 16 Pro Max, 360 Gadgets Africa for UK used Galaxy S Ultra phones, NaijaTechGuide for Tecno, Cardtonic and iConnect for new MacBooks and iPads, and Jiji and Olusesi for used iPads and MacBooks.
-- What the shop pays for a clean iPhone follows Ziggatech's published trade-in values (Jul 2026), set a little lower for smaller storage. Samsung, Tecno and Infinix values are about 60% of their UK used price. iPad and MacBook swap values are estimates.
+- What the shop pays for a clean iPhone follows Ziggatech's published trade-in values (Jul 2026), set a little lower for smaller storage. Samsung, Tecno and Infinix values are about 60% of their UK used price. iPad and MacBook swap values are estimates. The same figures are the starting prices for every new shop (src/lib/market.ts). Models those sources don't cover (for example iPhone 14 Pro, 16 Pro, 17, Galaxy S25 Ultra, Z Fold5, Pixel, Redmi, and most storage sizes) are estimates set in line with the sourced figures, and each step up in storage adds 6% for phones, 10% for iPads and 12% for MacBooks.
 
 Every real shop sets its own prices. These are only the starting figures for the demo.
 

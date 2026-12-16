@@ -1,7 +1,8 @@
 import "server-only";
 import { hashPin } from "./auth";
 import { DEFAULT_RULES } from "./defaults";
-import { valueKey, type SwapRules } from "./quote";
+import { MARKET_PRICES_AS_OF, MARKET_VALUES } from "./market";
+import type { SwapRules } from "./quote";
 import { getStore } from "./store";
 import { normaliseWhatsapp } from "./ids";
 import type { NewStock, Shop } from "./types";
@@ -11,52 +12,14 @@ import type { NewStock, Shop } from "./types";
 export const DEMO_SLUG = "nnebisi-gadget-hub";
 export const DEMO_PIN = "2468";
 
-// What the sample shop pays for a clean device, in naira, as of Dec 16 2026.
-// iPhone 11 to 16: Ziggatech's published trade-in values ("up to", flawless, largest storage),
-// a little lower for smaller storage. Samsung: about 60% of the UK used prices listed by
-// 360 Gadgets Africa. The rest are estimates in line with those. Sources are in docs/WRITEUP.md.
-export const DEMO_PRICES_AS_OF = "2026-12-16";
-const values: [string, number, number][] = [
-  ["iphone-xr", 64, 95_000],
-  ["iphone-xr", 128, 105_000],
-  ["iphone-11", 64, 130_000],
-  ["iphone-11", 128, 140_000],
-  ["iphone-11-pro-max", 64, 175_000],
-  ["iphone-11-pro-max", 256, 195_000],
-  ["iphone-12", 64, 160_000],
-  ["iphone-12", 128, 170_000],
-  ["iphone-12-pro-max", 128, 280_000],
-  ["iphone-12-pro-max", 256, 295_000],
-  ["iphone-13", 128, 240_000],
-  ["iphone-13-pro", 128, 355_000],
-  ["iphone-13-pro-max", 128, 380_000],
-  ["iphone-13-pro-max", 256, 395_000],
-  ["iphone-14", 128, 310_000],
-  ["iphone-14-pro-max", 128, 555_000],
-  ["iphone-14-pro-max", 256, 570_000],
-  ["iphone-15", 128, 405_000],
-  ["iphone-15-pro-max", 256, 665_000],
-  ["iphone-16", 128, 565_000],
-  ["galaxy-s21-ultra", 256, 190_000],
-  ["galaxy-s22-ultra", 256, 260_000],
-  ["galaxy-s23-ultra", 256, 370_000],
-  ["galaxy-s24-ultra", 256, 600_000],
-  ["tecno-camon-20-pro", 256, 90_000],
-  ["infinix-note-30", 256, 75_000],
-  ["ipad-9", 64, 150_000],
-  ["ipad-10", 64, 230_000],
-  ["ipad-air-5", 64, 330_000],
-  ["ipad-pro-11-m2", 128, 620_000],
-  ["macbook-air-m1", 256, 480_000],
-  ["macbook-air-13-m2", 256, 650_000],
-  ["macbook-pro-13-m1", 256, 500_000],
-  ["macbook-pro-14-m1-pro", 512, 900_000],
-];
+// What the sample shop pays for a clean device: the same starting market prices a new
+// shop gets (src/lib/market.ts). The sourced figures there came from this shop first.
+export const DEMO_PRICES_AS_OF = MARKET_PRICES_AS_OF;
 
 export const DEMO_RULES: SwapRules = {
   ...DEFAULT_RULES,
   pricesAsOf: DEMO_PRICES_AS_OF,
-  values: Object.fromEntries(values.map(([m, s, v]) => [valueKey(m, s), v])),
+  values: MARKET_VALUES,
 };
 
 const stock: Omit<NewStock, "shopId">[] = [

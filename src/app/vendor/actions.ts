@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { endSession, hashPin, newRecoveryCode, startSession, verifyPin, verifyRecoveryCode, withNewPin, withRecoveryCode } from "@/lib/auth";
 import { DEMO_PIN, DEMO_SLUG } from "@/lib/demo";
 import { DEFAULT_RULES } from "@/lib/defaults";
+import { MARKET_PRICES_AS_OF, MARKET_VALUES, missingMarketValues } from "@/lib/market";
 import { normaliseWhatsapp, slugify } from "@/lib/ids";
 import { getPhone } from "@/lib/phones";
 import { checkDeviceId } from "@/lib/imei";
@@ -112,7 +113,8 @@ export async function createShop(_: FormState, f: FormData): Promise<FormState> 
     mapUrl: null,
     quoteValidHours: 48,
     pinHash: withRecoveryCode(hashPin(pin), code),
-    rules: DEFAULT_RULES,
+    // Starts with today's market trade-in prices, which the vendor checks and edits.
+    rules: { ...DEFAULT_RULES, values: { ...MARKET_VALUES }, marketAsOf: MARKET_PRICES_AS_OF },
   });
   await startSession(shop.id);
   // The form shows the recovery code once, then sends the vendor on to set prices.
@@ -279,7 +281,28 @@ export async function saveRules(input: SwapRules): Promise<{ ok: boolean; error?
   const roundTo = [1, 1000, 5000, 10000].includes(Number(input.roundTo)) ? Number(input.roundTo) : 5000;
   const buysForCash = input.buysForCash !== false;
   const cashPercent = Math.min(100, Math.max(1, Math.round(Number(input.cashPercent) || 90)));
-  await getStore().updateShop(shop.id, { rules: { ...(shop.rules.pricesAsOf ? { pricesAsOf: shop.rules.pricesAsOf } : {}), ...(shop.rules.sharedAt ? { sharedAt: shop.rules.sharedAt } : {}), values, deductions, floorPercent, roundTo, buysForCash, cashPercent } });
+  const keep = { pricesAsOf: shop.rules.pricesAsOf, sharedAt: shop.rules.sharedAt, marketAsOf: shop.rules.marketAsOf };
+  const kept = Object.fromEntries(Object.entries(keep).filter(([, v]) => v));
+  const pricesCheckedAt = shop.rules.pricesCheckedAt ?? new Date().toISOString();
+  await getStore().updateShop(shop.id, { rules: { ...kept, pricesCheckedAt, values, deductions, floorPercent, roundTo, buysForCash, cashPercent } });
   revalidatePath("/vendor/rules");
   return { ok: true };
+}
+
+// Fills the models and storages a shop hasn't priced with today's market prices.
+// Prices the vendor already set are left as they are.
+export async function fillMarketPrices(): Promise<FormState> {
+  const shop = await requireShop();
+  if (shop.slug === DEMO_SLUG) return { error: "The sample shop already has market prices." };
+  const add = missingMarketValues(shop.rules.values);
+  const n = Object.keys(add).length;
+  if (n === 0) return { ok: "Every model already has a price." };
+  // A shop that priced models before had already checked its prices.
+  const hadPrices = Object.values(shop.rules.values).some((v) => v > 0);
+  const pricesCheckedAt = shop.rules.pricesCheckedAt ?? (hadPrices ? new Date().toISOString() : undefined);
+  const rules = { ...shop.rules, values: { ...shop.rules.values, ...add }, marketAsOf: shop.rules.marketAsOf ?? MARKET_PRICES_AS_OF, ...(pricesCheckedAt ? { pricesCheckedAt } : {}) };
+  await getStore().updateShop(shop.id, { rules });
+  revalidatePath("/vendor");
+  // The fill card goes away once nothing is missing, so the rules page says what happened.
+  redirect(`/vendor/rules?filled=${n}`);
 }

@@ -69,6 +69,8 @@ export type SwapRules = {
   cashPercent?: number; // a cash offer pays this % of the swap value; missing means 90
   pricesAsOf?: string; // demo shop only: which set of market prices it was last given
   sharedAt?: string; // when the vendor first copied their link or opened the poster (first-run checklist)
+  marketAsOf?: string; // the set of starting market prices the shop was filled with, if any
+  pricesCheckedAt?: string; // when the vendor first saved their swap prices
 };
 
 export const cashSettings = (rules: SwapRules) => ({
