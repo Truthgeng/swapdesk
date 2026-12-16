@@ -31,7 +31,7 @@ export function SwapDemo() {
     <div className="glass relative overflow-hidden rounded-[2rem] p-5 sm:p-7" aria-label="Example swap: iPhone 11 for iPhone 13, top-up ₦315,000">
       <div className="pointer-events-none absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-brand-dark/60 blur-3xl" />
       <div className="relative flex items-center justify-between text-xs text-muted">
-        <span>Nnebisi Gadget Hub · Asaba</span>
+        <span>Two Truths Shop · Asaba</span>
         <span className="rounded-full border border-line px-2 py-0.5">Sample figures</span>
       </div>
 

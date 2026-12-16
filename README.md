@@ -18,8 +18,8 @@ The vendor sets their own prices: what they pay for each clean model and storage
 
 ## Try it
 
-- Customer side: open `/s/nnebisi-gadget-hub` (a sample shop in Asaba).
-- Vendor side: `/vendor/login` with shop `nnebisi-gadget-hub` and PIN `2468`.
+- Customer side: open `/s/two-truths-shop` (a sample shop in Asaba).
+- Vendor side: `/vendor/login` with shop `two-truths-shop` and PIN `2468`.
 - New vendor: `/start` sets up a shop in two minutes.
 
 The sample shop is made up, but its prices are real Nigerian market prices checked on Dec 16, 2026. Sources are in `docs/WRITEUP.md`.

@@ -49,7 +49,7 @@ Next.js 16 with server actions, React 19, TypeScript, Tailwind CSS v4, Supabase 
 
 ## Prices on the demo shop
 
-The demo shop (Nnebisi Gadget Hub) uses real Nigerian market prices, checked on Dec 16, 2026, so the quotes in the demo look like a real Asaba shop's:
+The demo shop (Two Truths Shop) uses real Nigerian market prices, checked on Dec 16, 2026, so the quotes in the demo look like a real Asaba shop's:
 
 - Stock prices follow what Nigerian vendors list now: Ziggatech's UK used iPhone prices (Dec 11, 2026), Jiji listings for the iPhone 16 Pro Max, 360 Gadgets Africa for UK used Galaxy S Ultra phones, NaijaTechGuide for Tecno, Cardtonic and iConnect for new MacBooks and iPads, and Jiji and Olusesi for used iPads and MacBooks.
 - What the shop pays for a clean iPhone follows Ziggatech's published trade-in values (Jul 2026), set a little lower for smaller storage. Samsung, Tecno and Infinix values are about 60% of their UK used price. iPad and MacBook swap values are estimates. The same figures are the starting prices for every new shop (src/lib/market.ts). Models those sources don't cover (for example iPhone 14 Pro, 16 Pro, 17, Galaxy S25 Ultra, Z Fold5, Pixel, Redmi, and most storage sizes) are estimates set in line with the sourced figures, and each step up in storage adds 6% for phones, 10% for iPads and 12% for MacBooks.

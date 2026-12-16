@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { endSession, hashPin, newRecoveryCode, startSession, verifyPin, verifyRecoveryCode, withNewPin, withRecoveryCode } from "@/lib/auth";
-import { DEMO_PIN, DEMO_SLUG } from "@/lib/demo";
+import { currentSlug, DEMO_PIN, DEMO_SLUG, isReservedSlug } from "@/lib/demo";
 import { DEFAULT_RULES } from "@/lib/defaults";
 import { MARKET_PRICES_AS_OF, MARKET_VALUES, missingMarketValues } from "@/lib/market";
 import { normaliseWhatsapp, quoteCode, slugify } from "@/lib/ids";
@@ -27,7 +27,7 @@ const attempts = new Map<string, { n: number; until: number }>();
 
 export async function login(_: FormState, f: FormData): Promise<FormState> {
   const raw = str(f, "shop");
-  const slug = raw.includes("/s/") ? raw.split("/s/")[1].split(/[/?#]/)[0] : slugify(raw);
+  const slug = currentSlug(raw.includes("/s/") ? raw.split("/s/")[1].split(/[/?#]/)[0] : slugify(raw));
   const pin = str(f, "pin", 10);
   const a = attempts.get(slug);
   if (a && a.until > Date.now()) return { error: "Too many wrong PINs. Wait a minute and try again." };
@@ -53,7 +53,7 @@ const resetAttempts = new Map<string, { n: number; until: number }>();
 
 export async function resetPin(_: FormState, f: FormData): Promise<FormState> {
   const raw = str(f, "shop");
-  const slug = raw.includes("/s/") ? raw.split("/s/")[1].split(/[/?#]/)[0] : slugify(raw);
+  const slug = currentSlug(raw.includes("/s/") ? raw.split("/s/")[1].split(/[/?#]/)[0] : slugify(raw));
   const code = str(f, "code", 30);
   const pin = str(f, "pin", 10);
   if (!PIN_RE.test(pin)) return { error: "Pick a new PIN of 4 to 6 digits." };
@@ -103,7 +103,7 @@ export async function createShop(_: FormState, f: FormData): Promise<FormState> 
   const code = newRecoveryCode();
   const base = slugify(`${name} ${city}`) || "shop";
   let slug = base;
-  for (let i = 2; await store.getShopBySlug(slug); i++) slug = `${base}-${i}`;
+  for (let i = 2; isReservedSlug(slug) || (await store.getShopBySlug(slug)); i++) slug = `${base}-${i}`;
   const shop = await store.createShop({
     slug,
     name,

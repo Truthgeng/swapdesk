@@ -2,7 +2,7 @@
 
 Record on a phone screen, or a browser window sized like a phone. Speak over it. Times add up to about 1:55.
 
-Demo shop: Nnebisi Gadget Hub, Asaba. Link: https://swapdesk-eta.vercel.app/s/nnebisi-gadget-hub. Vendor login PIN for the demo shop: 2468.
+Demo shop: Two Truths Shop, Asaba. Link: https://swapdesk-eta.vercel.app/s/two-truths-shop. Vendor login PIN for the demo shop: 2468.
 
 Before you record: as a customer, tap "Mine isn't listed" once and send a model, so the vendor's "Customers asked about" list has something in it. If you can, log in as the vendor and add a real photo of an iPhone 13 to that stock item (Stock, then the item, then "Add your own photo"), so the shop shows a real gadget.
 
@@ -27,7 +27,7 @@ Flash "Mine isn't listed" and the "Get a cash offer" button.
 Say: "If your model isn't listed, the shop still hears about it. And if you only want to sell, you get a cash offer."
 
 **1:05 to 1:22. Compare and quote**
-Show the side-by-side screen, then the quote: you pay ₦315,000 plus your iPhone 11, the breakdown (battery below 80%, screen scratches), and "Valid for" 48 hours. Tap "Send quote to Nnebisi Gadget Hub" and show the WhatsApp message with the preview.
+Show the side-by-side screen, then the quote: you pay ₦315,000 plus your iPhone 11, the breakdown (battery below 80%, screen scratches), and "Valid for" 48 hours. Tap "Send quote to Two Truths Shop" and show the WhatsApp message with the preview.
 Say: "You see exactly what you're getting, and a fixed quote link that holds for 48 hours goes to the vendor on WhatsApp in one tap."
 
 **1:22 to 1:45. The vendor desk**
@@ -53,5 +53,5 @@ Draft, 277 of X's 280 characters (links count as 23 each). Attach the demo video
 >
 > I built SwapDesk for #zurahack @zura_hack: pick a gadget, describe yours in 8 taps, get a fixed top-up.
 >
-> Live: https://swapdesk-eta.vercel.app/s/nnebisi-gadget-hub
+> Live: https://swapdesk-eta.vercel.app/s/two-truths-shop
 > Code: https://github.com/Truthgeng/swapdesk

@@ -9,7 +9,14 @@ import type { NewStock, Shop } from "./types";
 
 // A made-up Asaba gadget shop so the app can be tried without signing up.
 // Prices are sample figures. Swap them for a real vendor's numbers before the demo.
-export const DEMO_SLUG = "nnebisi-gadget-hub";
+export const DEMO_SLUG = "two-truths-shop";
+export const DEMO_NAME = "Two Truths Shop";
+// Links the sample shop had before. They still lead to it, and no new shop can take them.
+export const OLD_DEMO_SLUGS = ["nnebisi-gadget-hub"];
+
+// The slug a typed shop name or link points to, with old sample shop links mapped to the new one.
+export const currentSlug = (slug: string) => (OLD_DEMO_SLUGS.includes(slug) ? DEMO_SLUG : slug);
+export const isReservedSlug = (slug: string) => slug === DEMO_SLUG || OLD_DEMO_SLUGS.includes(slug);
 export const DEMO_PIN = "2468";
 
 // What the sample shop pays for a clean device: the same starting market prices a new
@@ -94,7 +101,17 @@ let pending: Promise<Shop> | null = null;
 export function ensureDemoShop(): Promise<Shop> {
   pending ??= (async () => {
     const store = getStore();
-    const existing = await store.getShopBySlug(DEMO_SLUG);
+    let existing = await store.getShopBySlug(DEMO_SLUG);
+    if (!existing) {
+      // The sample shop used to live at an older link. Move it, with its stock and quotes, to the new one.
+      for (const old of OLD_DEMO_SLUGS) {
+        const prev = await store.getShopBySlug(old);
+        if (!prev) continue;
+        await store.updateShop(prev.id, { slug: DEMO_SLUG, name: DEMO_NAME });
+        existing = { ...prev, slug: DEMO_SLUG, name: DEMO_NAME };
+        break;
+      }
+    }
     if (existing) {
       // DEMO_WHATSAPP can be set after the sample shop was made. Keep the shop in step with it.
       const wanted = normaliseWhatsapp(process.env.DEMO_WHATSAPP ?? "");
@@ -109,7 +126,7 @@ export function ensureDemoShop(): Promise<Shop> {
     try {
       shop = await store.createShop({
         slug: DEMO_SLUG,
-        name: "Nnebisi Gadget Hub",
+        name: DEMO_NAME,
         whatsapp: demoWhatsapp(),
         address: "Shop 12, Nnebisi Road, Asaba",
         city: "Asaba",

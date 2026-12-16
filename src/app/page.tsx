@@ -105,7 +105,7 @@ export default async function Home() {
                 <div className="mb-1 flex items-center gap-1.5 text-xs text-brand">
                   <WhatsAppIcon className="size-3.5" /> Chidera
                 </div>
-                Hi Nnebisi Gadget Hub, I want to swap my iPhone 11 128GB for the iPhone 13 128GB (Midnight). My quote K7M3QX: I pay ₦315,000.
+                Hi Two Truths Shop, I want to swap my iPhone 11 128GB for the iPhone 13 128GB (Midnight). My quote K7M3QX: I pay ₦315,000.
               </div>
             </article>
 
