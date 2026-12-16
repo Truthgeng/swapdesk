@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { PhoneArt } from "@/components/phone-art";
+import { StockImage } from "@/components/stock-image";
 import { Chip, Footer, waLink, WhatsAppIcon } from "@/components/ui";
 import { batteryText, biometricName, cameraText, deviceWord, getPhone, kindOf, storageLabel } from "@/lib/phones";
 import { formatNaira } from "@/lib/quote";
@@ -68,8 +68,8 @@ export default async function PhonePage({ params }: Props) {
 
       <section className="px-5">
         <div className="relative grid h-72 place-items-center overflow-hidden rounded-[2rem] bg-card">
-          <div className="absolute size-56 rounded-full bg-lime/40 blur-2xl" />
-          <PhoneArt modelId={item.modelId} colour={item.colour} className="relative h-56 drop-shadow-xl" />
+          {!item.photoUrl && <div className="absolute size-56 rounded-full bg-lime/40 blur-2xl" />}
+          <StockImage modelId={item.modelId} colour={item.colour} photoUrl={item.photoUrl} alt={`${model.name}, photo from ${shop.name}`} artClassName="relative h-56 drop-shadow-xl" />
           <span className="absolute left-4 top-4">
             <Chip tone={item.grade === "new" ? "lime" : "dark"}>{GRADE_LABELS[item.grade]}</Chip>
           </span>

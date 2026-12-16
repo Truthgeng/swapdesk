@@ -47,3 +47,53 @@ export async function getPhoto(quoteId: string, n: number): Promise<Uint8Array |
   if (res.error || !res.data) return null;
   return new Uint8Array(await res.data.arrayBuffer());
 }
+
+// Vendor photos of the actual gadget in stock. Same private bucket, under stock/<shopId>/.
+// Each upload gets a new random key, so a photo's address never changes and can be cached.
+export const STOCK_KEY = /^[a-f0-9]{16}$/;
+const stockName = (shopId: string, key: string) => `stock/${shopId}/${key}.jpg`;
+export const stockPhotoPath = (shopId: string, key: string) => `/api/stock-photos/${shopId}/${key}`;
+
+export function parseStockPhotoPath(url: string, shopId: string): string | null {
+  const prefix = `/api/stock-photos/${shopId}/`;
+  if (!url.startsWith(prefix)) return null;
+  const key = url.slice(prefix.length);
+  return STOCK_KEY.test(key) ? url : null;
+}
+
+export async function putStockPhoto(shopId: string, key: string, bytes: Uint8Array): Promise<void> {
+  const db = supabase();
+  if (!db) {
+    const file = path.join(localDir(), stockName(shopId, key));
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, bytes);
+    return;
+  }
+  const up = () => db.storage.from(BUCKET).upload(stockName(shopId, key), bytes, { contentType: "image/jpeg", upsert: false });
+  let res = await up();
+  if (res.error && /bucket not found/i.test(res.error.message)) {
+    await db.storage.createBucket(BUCKET, { public: false, fileSizeLimit: "3MB", allowedMimeTypes: ["image/jpeg"] });
+    res = await up();
+  }
+  if (res.error) throw new Error(res.error.message);
+}
+
+export async function getStockPhoto(shopId: string, key: string): Promise<Uint8Array | null> {
+  const db = supabase();
+  if (!db) {
+    try {
+      return new Uint8Array(await fs.readFile(path.join(localDir(), stockName(shopId, key))));
+    } catch {
+      return null;
+    }
+  }
+  const res = await db.storage.from(BUCKET).download(stockName(shopId, key));
+  if (res.error || !res.data) return null;
+  return new Uint8Array(await res.data.arrayBuffer());
+}
+
+// Reads the photo behind a stored stock photo address, for the share card.
+export async function stockPhotoBytes(url: string | null): Promise<Uint8Array | null> {
+  const m = url ? /^\/api\/stock-photos\/([^/]+)\/([a-f0-9]{16})$/.exec(url) : null;
+  return m ? getStockPhoto(m[1], m[2]) : null;
+}

@@ -90,7 +90,7 @@ export default async function Home() {
               <p className="mt-1 text-sm text-muted">Each quote is saved with a short code, so the figure can&apos;t be changed, and it expires when you say.</p>
               <div className="mt-5 rounded-2xl bg-lime px-4 py-3 text-night">
                 <div className="text-xs font-semibold">Quote K7M3QX</div>
-                <div className="num text-2xl font-extrabold">₦440,000</div>
+                <div className="num text-2xl font-extrabold">₦315,000</div>
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-night/15">
                   <div className="h-full w-2/3 rounded-full bg-night/70" />
                 </div>
@@ -105,7 +105,7 @@ export default async function Home() {
                 <div className="mb-1 flex items-center gap-1.5 text-xs text-brand">
                   <WhatsAppIcon className="size-3.5" /> Chidera
                 </div>
-                Hi Nnebisi Gadget Hub, I want to swap my iPhone 11 128GB for the iPhone 13 128GB (Midnight). My quote K7M3QX: I pay ₦440,000.
+                Hi Nnebisi Gadget Hub, I want to swap my iPhone 11 128GB for the iPhone 13 128GB (Midnight). My quote K7M3QX: I pay ₦315,000.
               </div>
             </article>
 

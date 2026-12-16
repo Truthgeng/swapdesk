@@ -33,6 +33,8 @@ More that came out of talking to how vendors actually work:
 - **Move prices:** when the dollar moves, the vendor moves all swap prices, stock prices or both up or down by a percentage in one go. Quotes already sent keep their price.
 - **Share cards and QR poster:** every item has a 1080x1920 story card with a QR code for WhatsApp status and Instagram, and the shop gets a printable A4 QR poster for the counter.
 - **Pidgin:** the whole customer side switches between English and Nigerian Pidgin.
+- **Real photos:** the vendor adds a photo of the exact gadget they're selling when they add or edit stock. It shows on the shop, the item page and the share card. Items without one show a drawing of the model.
+- **This week:** the top of the vendor desk shows quotes in the last 7 days, how many became deals, and the gadgets customers asked for most.
 
 Phones still signed in to iCloud or Google get no quote, because a locked phone has no resale value. That rule protects the vendor from the most common swap scam.
 
@@ -40,10 +42,19 @@ Phones still signed in to iCloud or Google get no quote, because a locked phone 
 
 Next.js 16 with server actions, React 19, TypeScript, Tailwind CSS v4, Supabase (Postgres) and Vercel. The quote maths is one pure function shared by the browser preview and the server, so the number the customer sees is the number that's saved. It has unit tests. Each quote gets a WhatsApp preview image made with next/og. Vendor PINs are hashed with scrypt and the database is only reached from the server.
 
+## Prices on the demo shop
+
+The demo shop (Nnebisi Gadget Hub) uses real Nigerian market prices, checked on Dec 16, 2026, so the quotes in the demo look like a real Asaba shop's:
+
+- Stock prices follow what Nigerian vendors list now: Ziggatech's UK used iPhone prices (Dec 11, 2026), Jiji listings for the iPhone 16 Pro Max, 360 Gadgets Africa for UK used Galaxy S Ultra phones, NaijaTechGuide for Tecno, Cardtonic and iConnect for new MacBooks and iPads, and Jiji and Olusesi for used iPads and MacBooks.
+- What the shop pays for a clean iPhone follows Ziggatech's published trade-in values (Jul 2026), set a little lower for smaller storage. Samsung, Tecno and Infinix values are about 60% of their UK used price. iPad and MacBook swap values are estimates.
+
+Every real shop sets its own prices. These are only the starting figures for the demo.
+
 ## What's next
 
 - A rate-tied price list, so prices follow the naira automatically instead of by hand
-- More staff logins per shop, and a weekly swap report
+- More staff logins per shop
 - Delivery and pickup booking for customers outside the vendor's city
 
 ## Tools and credits

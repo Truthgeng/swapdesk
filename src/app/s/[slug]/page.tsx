@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { PhoneArt } from "@/components/phone-art";
+import { StockImage } from "@/components/stock-image";
 import { Chip, Footer, ShopBadge, waLink, WhatsAppIcon } from "@/components/ui";
 import { getPhone, storageLabel } from "@/lib/phones";
 import { cashSettings, formatNaira } from "@/lib/quote";
@@ -81,8 +81,8 @@ export default async function ShopPage({ params }: Props) {
                     href={`/s/${shop.slug}/${item.id}`}
                     className="flex h-full flex-col rounded-3xl glass p-3 transition active:scale-[0.98]"
                   >
-                    <div className="relative grid h-36 place-items-center rounded-2xl tile">
-                      <PhoneArt modelId={item.modelId} colour={item.colour} className="h-28 drop-shadow-md" />
+                    <div className="relative grid h-36 place-items-center overflow-hidden rounded-2xl tile">
+                      <StockImage modelId={item.modelId} colour={item.colour} photoUrl={item.photoUrl} alt={`${m?.name ?? "Item"}, photo from the shop`} artClassName="h-28 drop-shadow-md" />
                       <span className="absolute bottom-2 left-2">
                         <Chip tone={item.grade === "new" ? "lime" : "plain"}>{GRADE_LABELS[item.grade]}</Chip>
                       </span>

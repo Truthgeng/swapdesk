@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PhoneArt } from "@/components/phone-art";
+import { StockImage } from "@/components/stock-image";
 import { Chip } from "@/components/ui";
 import { getPhone, storageLabel } from "@/lib/phones";
 import { formatNaira } from "@/lib/quote";
@@ -52,8 +52,8 @@ export default async function StockPage() {
                 return (
                   <li key={item.id} className={`flex items-center gap-3 rounded-3xl glass p-3 ${item.status === "sold" ? "opacity-60" : ""}`}>
                     <Link href={`/vendor/stock/${item.id}`} className="flex min-w-0 flex-1 items-center gap-3">
-                      <div className="grid size-14 shrink-0 place-items-center rounded-2xl tile">
-                        <PhoneArt modelId={item.modelId} colour={item.colour} className="h-11" decorative />
+                      <div className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl tile">
+                        <StockImage modelId={item.modelId} colour={item.colour} photoUrl={item.photoUrl} alt="" artClassName="h-11" photoClassName="size-14 rounded-2xl object-cover" decorative />
                       </div>
                       <div className="min-w-0">
                         <div className="truncate text-sm font-semibold">

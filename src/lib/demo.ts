@@ -11,29 +11,38 @@ import type { NewStock, Shop } from "./types";
 export const DEMO_SLUG = "nnebisi-gadget-hub";
 export const DEMO_PIN = "2468";
 
+// What the sample shop pays for a clean device, in naira, as of Dec 16 2026.
+// iPhone 11 to 16: Ziggatech's published trade-in values ("up to", flawless, largest storage),
+// a little lower for smaller storage. Samsung: about 60% of the UK used prices listed by
+// 360 Gadgets Africa. The rest are estimates in line with those. Sources are in docs/WRITEUP.md.
+export const DEMO_PRICES_AS_OF = "2026-12-16";
 const values: [string, number, number][] = [
-  ["iphone-xr", 64, 150_000],
-  ["iphone-xr", 128, 170_000],
-  ["iphone-11", 64, 210_000],
-  ["iphone-11", 128, 240_000],
-  ["iphone-11-pro-max", 64, 280_000],
-  ["iphone-11-pro-max", 256, 320_000],
-  ["iphone-12", 64, 280_000],
-  ["iphone-12", 128, 310_000],
-  ["iphone-12-pro-max", 128, 450_000],
-  ["iphone-12-pro-max", 256, 490_000],
-  ["iphone-13", 128, 420_000],
-  ["iphone-13-pro", 128, 520_000],
-  ["iphone-13-pro-max", 128, 620_000],
-  ["iphone-13-pro-max", 256, 660_000],
-  ["iphone-14-pro-max", 128, 820_000],
-  ["iphone-14-pro-max", 256, 870_000],
-  ["iphone-15-pro-max", 256, 1_150_000],
-  ["galaxy-s21-ultra", 256, 320_000],
-  ["galaxy-s22-ultra", 256, 450_000],
-  ["galaxy-s23-ultra", 256, 600_000],
-  ["tecno-camon-20-pro", 256, 150_000],
-  ["infinix-note-30", 256, 110_000],
+  ["iphone-xr", 64, 95_000],
+  ["iphone-xr", 128, 105_000],
+  ["iphone-11", 64, 130_000],
+  ["iphone-11", 128, 140_000],
+  ["iphone-11-pro-max", 64, 175_000],
+  ["iphone-11-pro-max", 256, 195_000],
+  ["iphone-12", 64, 160_000],
+  ["iphone-12", 128, 170_000],
+  ["iphone-12-pro-max", 128, 280_000],
+  ["iphone-12-pro-max", 256, 295_000],
+  ["iphone-13", 128, 240_000],
+  ["iphone-13-pro", 128, 355_000],
+  ["iphone-13-pro-max", 128, 380_000],
+  ["iphone-13-pro-max", 256, 395_000],
+  ["iphone-14", 128, 310_000],
+  ["iphone-14-pro-max", 128, 555_000],
+  ["iphone-14-pro-max", 256, 570_000],
+  ["iphone-15", 128, 405_000],
+  ["iphone-15-pro-max", 256, 665_000],
+  ["iphone-16", 128, 565_000],
+  ["galaxy-s21-ultra", 256, 190_000],
+  ["galaxy-s22-ultra", 256, 260_000],
+  ["galaxy-s23-ultra", 256, 370_000],
+  ["galaxy-s24-ultra", 256, 600_000],
+  ["tecno-camon-20-pro", 256, 90_000],
+  ["infinix-note-30", 256, 75_000],
   ["ipad-9", 64, 150_000],
   ["ipad-10", 64, 230_000],
   ["ipad-air-5", 64, 330_000],
@@ -46,29 +55,30 @@ const values: [string, number, number][] = [
 
 export const DEMO_RULES: SwapRules = {
   ...DEFAULT_RULES,
+  pricesAsOf: DEMO_PRICES_AS_OF,
   values: Object.fromEntries(values.map(([m, s, v]) => [valueKey(m, s), v])),
 };
 
 const stock: Omit<NewStock, "shopId">[] = [
-  { modelId: "iphone-16-pro-max", storageGb: 256, colour: "Desert Titanium", grade: "new", batteryHealth: 100, price: 2_350_000, photoUrl: null, note: "Sealed, 1 year Apple warranty", status: "available" },
-  { modelId: "iphone-15-pro-max", storageGb: 256, colour: "Natural Titanium", grade: "uk_used", batteryHealth: 94, price: 1_650_000, photoUrl: null, note: "No scratches, with box", status: "available" },
-  { modelId: "iphone-14-pro-max", storageGb: 256, colour: "Deep Purple", grade: "uk_used", batteryHealth: 90, price: 1_250_000, photoUrl: null, note: "", status: "available" },
-  { modelId: "galaxy-s24-ultra", storageGb: 256, colour: "Titanium Gray", grade: "uk_used", batteryHealth: null, price: 1_280_000, photoUrl: null, note: "With S Pen", status: "available" },
-  { modelId: "iphone-13-pro-max", storageGb: 256, colour: "Sierra Blue", grade: "uk_used", batteryHealth: 86, price: 950_000, photoUrl: null, note: "", status: "available" },
-  { modelId: "galaxy-s23-ultra", storageGb: 256, colour: "Phantom Black", grade: "uk_used", batteryHealth: null, price: 880_000, photoUrl: null, note: "", status: "available" },
-  { modelId: "iphone-13", storageGb: 128, colour: "Midnight", grade: "uk_used", batteryHealth: 88, price: 620_000, photoUrl: null, note: "Face ID works, clean body", status: "available" },
-  { modelId: "iphone-12", storageGb: 128, colour: "Blue", grade: "uk_used", batteryHealth: 85, price: 420_000, photoUrl: null, note: "", status: "available" },
-  { modelId: "tecno-camon-30-pro", storageGb: 512, colour: "Basaltic Dark", grade: "new", batteryHealth: 100, price: 560_000, photoUrl: null, note: "Sealed", status: "available" },
+  { modelId: "iphone-16-pro-max", storageGb: 256, colour: "Desert Titanium", grade: "new", batteryHealth: 100, price: 1_390_000, photoUrl: null, note: "Sealed, 1 year Apple warranty", status: "available" },
+  { modelId: "iphone-15-pro-max", storageGb: 256, colour: "Natural Titanium", grade: "uk_used", batteryHealth: 94, price: 950_000, photoUrl: null, note: "No scratches, with box", status: "available" },
+  { modelId: "iphone-14-pro-max", storageGb: 256, colour: "Deep Purple", grade: "uk_used", batteryHealth: 90, price: 820_000, photoUrl: null, note: "", status: "available" },
+  { modelId: "galaxy-s24-ultra", storageGb: 256, colour: "Titanium Gray", grade: "uk_used", batteryHealth: null, price: 980_000, photoUrl: null, note: "With S Pen", status: "available" },
+  { modelId: "iphone-13-pro-max", storageGb: 256, colour: "Sierra Blue", grade: "uk_used", batteryHealth: 86, price: 660_000, photoUrl: null, note: "", status: "available" },
+  { modelId: "galaxy-s23-ultra", storageGb: 256, colour: "Phantom Black", grade: "uk_used", batteryHealth: null, price: 620_000, photoUrl: null, note: "", status: "available" },
+  { modelId: "iphone-13", storageGb: 128, colour: "Midnight", grade: "uk_used", batteryHealth: 88, price: 395_000, photoUrl: null, note: "Face ID works, clean body", status: "available" },
+  { modelId: "iphone-12", storageGb: 128, colour: "Blue", grade: "uk_used", batteryHealth: 85, price: 320_000, photoUrl: null, note: "", status: "available" },
+  { modelId: "tecno-spark-20-pro", storageGb: 256, colour: "Moonlit Black", grade: "new", batteryHealth: 100, price: 299_000, photoUrl: null, note: "Sealed", status: "available" },
   ...gadgetStock(),
 ];
 
 // iPads and MacBooks, added after the first demo shop was made.
 function gadgetStock(): Omit<NewStock, "shopId">[] {
   return [
-    { modelId: "macbook-air-13-m3", storageGb: 256, colour: "Midnight", grade: "uk_used", batteryHealth: 96, price: 1_150_000, photoUrl: null, note: "41 battery cycles, with charger", status: "available" },
-    { modelId: "ipad-pro-11-m4", storageGb: 256, colour: "Space Black", grade: "new", batteryHealth: 100, price: 1_750_000, photoUrl: null, note: "Sealed", status: "available" },
-    { modelId: "macbook-pro-14-m3", storageGb: 512, colour: "Silver", grade: "uk_used", batteryHealth: 93, price: 1_650_000, photoUrl: null, note: "", status: "available" },
-    { modelId: "ipad-air-11-m2", storageGb: 128, colour: "Blue", grade: "uk_used", batteryHealth: 95, price: 720_000, photoUrl: null, note: "", status: "available" },
+    { modelId: "macbook-air-13-m3", storageGb: 256, colour: "Midnight", grade: "new", batteryHealth: 100, price: 2_050_000, photoUrl: null, note: "Sealed, with charger", status: "available" },
+    { modelId: "ipad-pro-11-m4", storageGb: 256, colour: "Space Black", grade: "new", batteryHealth: 100, price: 2_050_000, photoUrl: null, note: "Sealed", status: "available" },
+    { modelId: "macbook-pro-14-m3", storageGb: 512, colour: "Silver", grade: "uk_used", batteryHealth: 93, price: 1_300_000, photoUrl: null, note: "", status: "available" },
+    { modelId: "ipad-air-11-m2", storageGb: 128, colour: "Blue", grade: "uk_used", batteryHealth: 95, price: 850_000, photoUrl: null, note: "", status: "available" },
   ];
 }
 
@@ -94,6 +104,23 @@ async function addGadgets(shop: Shop): Promise<Shop> {
   return next;
 }
 
+// Moves a sample shop made with the first placeholder prices onto the market prices above.
+// Runs once per price set (rules.pricesAsOf). Items the vendor added themselves are left alone.
+async function refreshPrices(shop: Shop): Promise<Shop> {
+  if (shop.rules.pricesAsOf === DEMO_PRICES_AS_OF) return shop;
+  const store = getStore();
+  const rules = { ...shop.rules, values: { ...shop.rules.values, ...DEMO_RULES.values }, pricesAsOf: DEMO_PRICES_AS_OF };
+  const renamed: Record<string, string> = { "tecno-camon-30-pro:512": "tecno-spark-20-pro:256" };
+  for (const item of await store.listStock(shop.id, { includeSold: true })) {
+    const key = renamed[`${item.modelId}:${item.storageGb}`] ?? `${item.modelId}:${item.storageGb}`;
+    const d = stock.find((s) => `${s.modelId}:${s.storageGb}` === key);
+    if (!d) continue;
+    await store.updateStock(item.id, { modelId: d.modelId, storageGb: d.storageGb, colour: d.colour, grade: d.grade, batteryHealth: d.batteryHealth, price: d.price, note: d.note });
+  }
+  await store.updateShop(shop.id, { rules });
+  return { ...shop, rules };
+}
+
 // Accepts 0803..., +234 803... or 234803... in the env var.
 function demoWhatsapp(): string {
   return normaliseWhatsapp(process.env.DEMO_WHATSAPP ?? "") ?? "2348000000000";
@@ -113,7 +140,7 @@ export function ensureDemoShop(): Promise<Shop> {
         await store.updateShop(existing.id, { whatsapp: wanted });
         shop = { ...existing, whatsapp: wanted };
       }
-      return addGadgets(shop);
+      return refreshPrices(await addGadgets(shop));
     }
     let shop: Shop;
     try {

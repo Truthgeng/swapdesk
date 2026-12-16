@@ -3,6 +3,7 @@ import { join } from "path";
 import { ImageResponse } from "next/og";
 import { PhoneArt } from "@/components/phone-art";
 import { batteryText, cameraText, getPhone, storageLabel } from "@/lib/phones";
+import { stockPhotoBytes } from "@/lib/photos";
 import { formatNaira } from "@/lib/quote";
 import { qrDataUri } from "@/lib/qr";
 import { siteUrl } from "@/lib/site";
@@ -30,6 +31,9 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
   const vb = /viewBox="0 0 (\d+) (\d+)"/.exec(art);
   const ratio = vb ? Number(vb[1]) / Number(vb[2]) : 0.5;
   const artH = ratio > 1 ? 560 : 760;
+  // The vendor's own photo of the item, when they added one.
+  const photo = await stockPhotoBytes(item.photoUrl).catch(() => null);
+  const photoUri = photo ? `data:image/jpeg;base64,${Buffer.from(photo).toString("base64")}` : null;
 
   const facts = [
     storageLabel(item.storageGb),
@@ -59,8 +63,13 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug: stri
       </div>
       <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center", position: "relative" }}>
         <div style={{ position: "absolute", width: 640, height: 640, borderRadius: 640, background: "rgba(215,242,92,0.18)", filter: "blur(80px)" }} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={artUri} alt="" height={artH} width={Math.round(artH * ratio)} />
+        {photoUri ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photoUri} alt="" width={920} height={780} style={{ objectFit: "cover", borderRadius: 48, border: "2px solid rgba(255,255,255,0.14)" }} />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={artUri} alt="" height={artH} width={Math.round(artH * ratio)} />
+        )}
       </div>
       <div style={{ display: "flex", fontSize: 30, color: "#d7f25c", fontWeight: 500 }}>{item.grade === "new" ? "Brand new" : "In stock now"}</div>
       <div style={{ display: "flex", fontFamily: "Bricolage", fontSize: model.name.length > 18 ? 84 : 104, lineHeight: 1.02, marginTop: 8 }}>{model.name}</div>

@@ -67,6 +67,7 @@ export type SwapRules = {
   roundTo: number; // phone value is rounded down to this step, e.g. 5000
   buysForCash?: boolean; // missing means yes
   cashPercent?: number; // a cash offer pays this % of the swap value; missing means 90
+  pricesAsOf?: string; // demo shop only: which set of market prices it was last given
 };
 
 export const cashSettings = (rules: SwapRules) => ({

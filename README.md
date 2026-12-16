@@ -12,7 +12,7 @@ SwapDesk gives each vendor one link for their bio:
 4. They get a quote link with a short code (like `#J25WCP`) that holds for 48 hours and opens on WhatsApp with a preview card.
 5. They come to the shop, pay the top-up and pick up the phone. The vendor marks the swap done with the IMEI of the device going home, and the customer gets a receipt.
 
-A customer can also get a cash offer instead of a swap, or tell the shop about a model it doesn't price yet. Each item has a shareable story card, and the shop has a printable QR poster.
+A customer can also get a cash offer instead of a swap, or tell the shop about a model it doesn't price yet. Vendors add real photos of each gadget, each item has a shareable story card, the shop has a printable QR poster, and the desk shows the week's quotes, deals closed and most asked-for gadgets.
 
 The vendor sets their own prices: what they pay for each clean model and storage, what they take off for each fault (in naira or %), the lowest they'll ever value a phone at, and how quotes round.
 
@@ -22,7 +22,7 @@ The vendor sets their own prices: what they pay for each clean model and storage
 - Vendor side: `/vendor/login` with shop `nnebisi-gadget-hub` and PIN `2468`.
 - New vendor: `/start` sets up a shop in two minutes.
 
-The sample shop and its prices are made-up figures for the demo.
+The sample shop is made up, but its prices are real Nigerian market prices checked on Dec 16, 2026. Sources are in `docs/WRITEUP.md`.
 
 ## How it's built
 

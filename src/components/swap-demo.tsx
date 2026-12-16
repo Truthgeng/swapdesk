@@ -28,7 +28,7 @@ export function SwapDemo() {
     `transition-all duration-700 ease-out ${on(n) ? "opacity-100 translate-y-0 translate-x-0 scale-100" : "opacity-0"}`;
 
   return (
-    <div className="glass relative overflow-hidden rounded-[2rem] p-5 sm:p-7" aria-label="Example swap: iPhone 11 for iPhone 13, top-up ₦440,000">
+    <div className="glass relative overflow-hidden rounded-[2rem] p-5 sm:p-7" aria-label="Example swap: iPhone 11 for iPhone 13, top-up ₦315,000">
       <div className="pointer-events-none absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-brand-dark/60 blur-3xl" />
       <div className="relative flex items-center justify-between text-xs text-muted">
         <span>Nnebisi Gadget Hub · Asaba</span>
@@ -57,7 +57,7 @@ export function SwapDemo() {
 
       <ul className="relative mt-5 space-y-2 text-sm">
         {[
-          ["Clean iPhone 11 value", "₦240,000", 2],
+          ["Clean iPhone 11 value", "₦140,000", 2],
           ["Battery at 79%", "−₦45,000", 2],
           ["Light scratches on the screen", "−₦15,000", 3],
         ].map(([label, v, n]) => (
@@ -71,7 +71,7 @@ export function SwapDemo() {
       <div className={`${show(4)} ${on(4) ? "" : "translate-y-3"} relative mt-4 flex items-center justify-between gap-3 rounded-3xl bg-lime px-5 py-4 text-night lime-glow`}>
         <div>
           <div className="text-xs font-semibold">You pay the shop</div>
-          <div className="num text-3xl font-extrabold sm:text-4xl">₦440,000</div>
+          <div className="num text-3xl font-extrabold sm:text-4xl">₦315,000</div>
         </div>
         <div className="text-right text-xs font-medium leading-tight">
           Quote K7M3QX

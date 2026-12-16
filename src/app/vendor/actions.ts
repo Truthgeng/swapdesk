@@ -8,6 +8,7 @@ import { normaliseWhatsapp, slugify } from "@/lib/ids";
 import { getPhone } from "@/lib/phones";
 import { checkDeviceId } from "@/lib/imei";
 import { DEDUCTION_KEYS, valueKey, type Deduction, type DeductionKey, type SwapRules } from "@/lib/quote";
+import { parseStockPhotoPath } from "@/lib/photos";
 import { getStore } from "@/lib/store";
 import { quoteKind, type Grade, type QuoteStatus } from "@/lib/types";
 import { requireShop } from "@/lib/vendor";
@@ -123,7 +124,7 @@ export async function saveStock(_: FormState, f: FormData): Promise<FormState> {
     batteryHealth: grade === "new" ? 100 : battery,
     colour: str(f, "colour", 40),
     note: str(f, "note", 140),
-    photoUrl: null,
+    photoUrl: parseStockPhotoPath(str(f, "photoUrl", 120), shop.id),
     status: "available" as const,
   };
   const store = getStore();
@@ -229,7 +230,7 @@ export async function saveRules(input: SwapRules): Promise<{ ok: boolean; error?
   const roundTo = [1, 1000, 5000, 10000].includes(Number(input.roundTo)) ? Number(input.roundTo) : 5000;
   const buysForCash = input.buysForCash !== false;
   const cashPercent = Math.min(100, Math.max(1, Math.round(Number(input.cashPercent) || 90)));
-  await getStore().updateShop(shop.id, { rules: { values, deductions, floorPercent, roundTo, buysForCash, cashPercent } });
+  await getStore().updateShop(shop.id, { rules: { ...(shop.rules.pricesAsOf ? { pricesAsOf: shop.rules.pricesAsOf } : {}), values, deductions, floorPercent, roundTo, buysForCash, cashPercent } });
   revalidatePath("/vendor/rules");
   return { ok: true };
 }

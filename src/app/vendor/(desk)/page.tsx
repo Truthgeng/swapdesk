@@ -79,6 +79,64 @@ function DoneButton({ q, show, error }: { q: Quote; show?: string; error: boolea
 
 const daysAgo = (n: number) => Date.now() - n * 86_400_000;
 
+// The last 7 days: quotes sent, how many became swaps, and what customers asked for most.
+function Week({ quotes }: { quotes: Quote[] }) {
+  const since = daysAgo(7);
+  const week = quotes.filter((q) => new Date(q.createdAt).getTime() >= since);
+  const swapped = week.filter((q) => q.status === "done").length;
+  const rate = week.length ? Math.round((swapped / week.length) * 100) : 0;
+  const counts = new Map<string, { name: string; n: number }>();
+  for (const q of week) {
+    const np = q.snapshot.newPhone;
+    if (!np) continue;
+    const name = `${getPhone(np.modelId)?.name ?? np.modelId} ${storageLabel(np.storageGb)}`;
+    const c = counts.get(name);
+    if (c) c.n++;
+    else counts.set(name, { name, n: 1 });
+  }
+  const top = [...counts.values()].sort((a, b) => b.n - a.n).slice(0, 3);
+  return (
+    <section className="mt-3 rounded-3xl glass p-4" aria-label="This week">
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="font-display text-base font-bold">This week</h2>
+        <span className="text-xs text-muted">Last 7 days</span>
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+        <div>
+          <div className="num text-2xl font-extrabold">{week.length}</div>
+          <div className="text-[11px] text-muted">{week.length === 1 ? "quote" : "quotes"}</div>
+        </div>
+        <div>
+          <div className="num text-2xl font-extrabold text-lime">{swapped}</div>
+          <div className="text-[11px] text-muted">became deals</div>
+        </div>
+        <div>
+          <div className="num text-2xl font-extrabold">{rate}%</div>
+          <div className="text-[11px] text-muted">closed</div>
+        </div>
+      </div>
+      {top.length > 0 ? (
+        <div className="mt-4 border-t border-line pt-3">
+          <div className="text-xs font-medium text-muted">Most asked for</div>
+          <ol className="mt-2 space-y-1.5">
+            {top.map((t, i) => (
+              <li key={t.name} className="flex items-center gap-2 text-sm">
+                <span className="num w-4 shrink-0 text-xs text-muted">{i + 1}</span>
+                <span className="min-w-0 flex-1 truncate font-medium">{t.name}</span>
+                <span className="num shrink-0 text-xs text-muted">
+                  {t.n} {t.n === 1 ? "quote" : "quotes"}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : (
+        <p className="mt-3 border-t border-line pt-3 text-xs text-muted">No swap quotes this week yet. The gadgets customers ask for most will show here.</p>
+      )}
+    </section>
+  );
+}
+
 // Models customers wanted to bring in that the shop has no price for, most asked first.
 function Demand({ asks }: { asks: DemandAsk[] }) {
   const since = daysAgo(30);
@@ -141,6 +199,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
           </div>
         ))}
       </div>
+      <Week quotes={all} />
 
       <div className="mt-6 flex gap-2 text-sm">
         <Link href="/vendor" className={`rounded-full px-3.5 py-1.5 font-semibold ${show !== "all" ? "bg-lime text-night" : "border border-line"}`}>
