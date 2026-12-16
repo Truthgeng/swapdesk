@@ -6,6 +6,7 @@ import { qrSvg } from "@/lib/qr";
 import { siteUrl } from "@/lib/site";
 import { cashSettings } from "@/lib/quote";
 import { requireShop } from "@/lib/vendor";
+import { getStore } from "@/lib/store";
 import { PrintButton } from "@/app/q/[id]/receipt/print-button";
 
 export const metadata: Metadata = { title: "Shop poster", robots: { index: false } };
@@ -13,6 +14,10 @@ export const metadata: Metadata = { title: "Shop poster", robots: { index: false
 // An A4 poster for the shop counter or window: one QR code to the shop's swap page.
 export default async function PosterPage() {
   const shop = await requireShop();
+  // Opening the poster counts as sharing the link on the first-run checklist.
+  if (!shop.rules.sharedAt) {
+    await getStore().updateShop(shop.id, { rules: { ...shop.rules, sharedAt: new Date().toISOString() } });
+  }
   const link = `${await siteUrl()}/s/${shop.slug}`;
   const svg = await qrSvg(link);
   const cash = cashSettings(shop.rules).on;

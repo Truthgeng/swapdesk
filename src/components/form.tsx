@@ -3,7 +3,7 @@
 import { startTransition, useActionState, type FormEvent } from "react";
 import { useFormStatus } from "react-dom";
 
-type State = { error?: string; ok?: string } | undefined;
+type State = { error?: string; ok?: string; code?: string } | undefined;
 
 // Like useActionState, but the form keeps what the person typed when the
 // server sends back an error (React resets forms passed to `action`).

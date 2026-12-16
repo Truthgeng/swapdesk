@@ -68,6 +68,7 @@ export type SwapRules = {
   buysForCash?: boolean; // missing means yes
   cashPercent?: number; // a cash offer pays this % of the swap value; missing means 90
   pricesAsOf?: string; // demo shop only: which set of market prices it was last given
+  sharedAt?: string; // when the vendor first copied their link or opened the poster (first-run checklist)
 };
 
 export const cashSettings = (rules: SwapRules) => ({

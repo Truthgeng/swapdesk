@@ -35,12 +35,15 @@ More that came out of talking to how vendors actually work:
 - **Pidgin:** the whole customer side switches between English and Nigerian Pidgin.
 - **Real photos:** the vendor adds a photo of the exact gadget they're selling when they add or edit stock. It shows on the shop, the item page and the share card. Items without one show a drawing of the model.
 - **This week:** the top of the vendor desk shows quotes in the last 7 days, how many became deals, and the gadgets customers asked for most.
+- **Get your shop ready:** a new vendor's desk shows a four-step checklist (add a gadget, set swap prices, save the PIN recovery code, share the link) that ticks itself off and goes away when done.
+- **Forgot PIN:** every shop gets a one-time recovery code at sign-up. With it, the vendor sets a new PIN from the login page and gets a fresh code. Vendors can make a new code from the Shop tab.
+- **Spam guard:** one device can make 8 quotes per shop per hour, one network 30 (higher, since many people share an IP on mobile data), and a shop takes at most 120 an hour. A customer who hits the limit is told how many minutes to wait.
 
 Phones still signed in to iCloud or Google get no quote, because a locked phone has no resale value. That rule protects the vendor from the most common swap scam.
 
 ## How it's built
 
-Next.js 16 with server actions, React 19, TypeScript, Tailwind CSS v4, Supabase (Postgres) and Vercel. The quote maths is one pure function shared by the browser preview and the server, so the number the customer sees is the number that's saved. It has unit tests. Each quote gets a WhatsApp preview image made with next/og. Vendor PINs are hashed with scrypt and the database is only reached from the server.
+Next.js 16 with server actions, React 19, TypeScript, Tailwind CSS v4, Supabase (Postgres) and Vercel. The quote maths is one pure function shared by the browser preview and the server, so the number the customer sees is the number that's saved. It has unit tests. Each quote gets a WhatsApp preview image made with next/og. Vendor PINs and recovery codes are hashed with scrypt and the database is only reached from the server. The spam guard stores only one-way tags of the device and network, never the raw IP. A daily Vercel cron reads the database so the free Supabase project never pauses.
 
 ## Prices on the demo shop
 

@@ -1,10 +1,23 @@
 "use client";
 
+import Link from "next/link";
 import { Field, FormMessage, inputCls, Submit, useFormAction } from "@/components/form";
+import { RecoveryCode } from "@/components/recovery-code";
 import { createShop } from "../vendor/actions";
 
 export function StartForm() {
   const { state, onSubmit, pending } = useFormAction(createShop);
+  if (state?.code) {
+    return (
+      <div className="mt-8 space-y-4">
+        <p className="text-base font-semibold">Your shop is ready. Save this code before you go on.</p>
+        <RecoveryCode code={state.code} />
+        <Link href="/vendor/rules?welcome=1" className="flex h-12 w-full items-center justify-center rounded-full bg-lime text-base font-semibold text-night">
+          I saved it, set my prices
+        </Link>
+      </div>
+    );
+  }
   return (
     <form onSubmit={onSubmit} className="mt-8 space-y-4">
       <Field label="Shop name">

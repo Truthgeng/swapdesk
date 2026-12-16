@@ -12,7 +12,7 @@ SwapDesk gives any gadget seller one swap link: a walk-in shop, a market stall l
 4. They get a quote link with a short code (like `#J25WCP`) that holds for 48 hours and opens on WhatsApp with a preview card.
 5. They come to the shop, pay the top-up and pick up the phone. The vendor marks the swap done with the IMEI of the device going home, and the customer gets a receipt.
 
-A customer can also get a cash offer instead of a swap, or tell the shop about a model it doesn't price yet. Vendors add real photos of each gadget, each item has a shareable story card, the shop has a printable QR poster, and the desk shows the week's quotes, deals closed and most asked-for gadgets.
+A customer can also get a cash offer instead of a swap, or tell the shop about a model it doesn't price yet. Vendors add real photos of each gadget, each item has a shareable story card, the shop has a printable QR poster, and the desk shows the week's quotes, deals closed and most asked-for gadgets. New vendors get a setup checklist and a PIN recovery code, and a spam guard limits how many quotes one person can send a shop in an hour.
 
 The vendor sets their own prices: what they pay for each clean model and storage, what they take off for each fault (in naira or %), the lowest they'll ever value a phone at, and how quotes round.
 
@@ -58,7 +58,7 @@ Open http://localhost:3000. Data saves to `.data/db.json`.
 1. Create a Supabase project. In the SQL editor, run `supabase/schema.sql`.
 2. Import this repo into Vercel.
 3. Add the variables from `.env.example` in Vercel's project settings.
-4. Deploy. The sample shop is created on its first visit.
+4. Deploy. The sample shop is created on its first visit. `vercel.json` adds a daily cron to `/api/health`, which reads the database so a free Supabase project doesn't pause.
 
 ## Checks
 

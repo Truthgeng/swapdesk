@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export function CopyLink({ link, label = "Copy link", doneLabel = "Copied" }: { link: string; label?: string; doneLabel?: string }) {
+export function CopyLink({ link, label = "Copy link", doneLabel = "Copied", onCopy }: { link: string; label?: string; doneLabel?: string; onCopy?: () => void }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -11,6 +11,7 @@ export function CopyLink({ link, label = "Copy link", doneLabel = "Copied" }: { 
         try {
           await navigator.clipboard.writeText(link);
           setCopied(true);
+          onCopy?.();
           setTimeout(() => setCopied(false), 1800);
         } catch {
           /* clipboard blocked: the link is still on screen */

@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { endSession, hashPin, startSession, verifyPin } from "@/lib/auth";
+import { endSession, hashPin, newRecoveryCode, startSession, verifyPin, verifyRecoveryCode, withNewPin, withRecoveryCode } from "@/lib/auth";
+import { DEMO_PIN, DEMO_SLUG } from "@/lib/demo";
 import { DEFAULT_RULES } from "@/lib/defaults";
 import { normaliseWhatsapp, slugify } from "@/lib/ids";
 import { getPhone } from "@/lib/phones";
@@ -13,7 +14,8 @@ import { getStore } from "@/lib/store";
 import { quoteKind, type Grade, type QuoteStatus } from "@/lib/types";
 import { requireShop } from "@/lib/vendor";
 
-export type FormState = { error?: string; ok?: string } | undefined;
+// code: a recovery code to show once, right after it is made.
+export type FormState = { error?: string; ok?: string; code?: string } | undefined;
 
 const str = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
 const PIN_RE = /^\d{4,6}$/;
@@ -43,6 +45,50 @@ export async function logout() {
   redirect("/vendor/login");
 }
 
+// A vendor who forgot their PIN sets a new one with the recovery code they saved
+// at sign-up. The code works once: a fresh one is shown after the reset.
+const resetAttempts = new Map<string, { n: number; until: number }>();
+
+export async function resetPin(_: FormState, f: FormData): Promise<FormState> {
+  const raw = str(f, "shop");
+  const slug = raw.includes("/s/") ? raw.split("/s/")[1].split(/[/?#]/)[0] : slugify(raw);
+  const code = str(f, "code", 30);
+  const pin = str(f, "pin", 10);
+  if (!PIN_RE.test(pin)) return { error: "Pick a new PIN of 4 to 6 digits." };
+  if (slug === DEMO_SLUG) return { error: `The sample shop's PIN is ${DEMO_PIN}. You can log in with it.` };
+  const a = resetAttempts.get(slug);
+  if (a && a.until > Date.now()) return { error: "Too many wrong codes. Wait 10 minutes and try again." };
+  const shop = slug ? await getStore().getShopBySlug(slug) : null;
+  if (!shop || !verifyRecoveryCode(code, shop.pinHash)) {
+    const n = (a?.n ?? 0) + 1;
+    resetAttempts.set(slug, { n, until: n >= 5 ? Date.now() + 600_000 : 0 });
+    return { error: "That shop and recovery code don't match. Check the code you saved when you set up your shop." };
+  }
+  resetAttempts.delete(slug);
+  const next = newRecoveryCode();
+  await getStore().updateShop(shop.id, { pinHash: withRecoveryCode(hashPin(pin), next) });
+  await startSession(shop.id);
+  return { ok: "Your new PIN is set.", code: next };
+}
+
+// Makes a new recovery code from the Shop tab. The old code stops working.
+export async function makeRecoveryCode(): Promise<FormState> {
+  const shop = await requireShop();
+  if (shop.slug === DEMO_SLUG) return { error: `The sample shop keeps PIN ${DEMO_PIN}, so it has no recovery code.` };
+  const code = newRecoveryCode();
+  await getStore().updateShop(shop.id, { pinHash: withRecoveryCode(shop.pinHash, code) });
+  revalidatePath("/vendor", "layout");
+  return { ok: "New code made. Your old code no longer works.", code };
+}
+
+// Ticks "Share your link" on the first-run checklist.
+export async function markShared(): Promise<void> {
+  const shop = await requireShop();
+  if (shop.rules.sharedAt) return;
+  await getStore().updateShop(shop.id, { rules: { ...shop.rules, sharedAt: new Date().toISOString() } });
+  revalidatePath("/vendor");
+}
+
 export async function createShop(_: FormState, f: FormData): Promise<FormState> {
   const name = str(f, "name", 60);
   const whatsapp = normaliseWhatsapp(str(f, "whatsapp", 20));
@@ -52,6 +98,7 @@ export async function createShop(_: FormState, f: FormData): Promise<FormState> 
   if (!whatsapp) return { error: "Enter a WhatsApp number, like 0803 123 4567." };
   if (!PIN_RE.test(pin)) return { error: "Pick a PIN of 4 to 6 digits." };
   const store = getStore();
+  const code = newRecoveryCode();
   const base = slugify(`${name} ${city}`) || "shop";
   let slug = base;
   for (let i = 2; await store.getShopBySlug(slug); i++) slug = `${base}-${i}`;
@@ -64,11 +111,12 @@ export async function createShop(_: FormState, f: FormData): Promise<FormState> 
     hours: "",
     mapUrl: null,
     quoteValidHours: 48,
-    pinHash: hashPin(pin),
+    pinHash: withRecoveryCode(hashPin(pin), code),
     rules: DEFAULT_RULES,
   });
   await startSession(shop.id);
-  redirect("/vendor/rules?welcome=1");
+  // The form shows the recovery code once, then sends the vendor on to set prices.
+  return { ok: "Your shop is ready.", code };
 }
 
 export async function saveSettings(_: FormState, f: FormData): Promise<FormState> {
@@ -83,6 +131,7 @@ export async function saveSettings(_: FormState, f: FormData): Promise<FormState
   if (mapUrl && !/^https:\/\//.test(mapUrl)) return { error: "The map link should start with https://" };
   const newPin = str(f, "newPin", 10);
   if (newPin && !PIN_RE.test(newPin)) return { error: "A new PIN must be 4 to 6 digits." };
+  if (newPin && shop.slug === DEMO_SLUG) return { error: `The sample shop keeps PIN ${DEMO_PIN} so everyone can try it.` };
   if (!mapUrl && str(f, "address")) {
     mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${str(f, "address")} ${str(f, "city")}`)}`;
   }
@@ -94,7 +143,7 @@ export async function saveSettings(_: FormState, f: FormData): Promise<FormState
     hours: str(f, "hours", 60),
     mapUrl,
     quoteValidHours: hours,
-    ...(newPin ? { pinHash: hashPin(newPin) } : {}),
+    ...(newPin ? { pinHash: withNewPin(shop.pinHash, newPin) } : {}),
   });
   revalidatePath("/vendor", "layout");
   return { ok: "Saved." };
@@ -230,7 +279,7 @@ export async function saveRules(input: SwapRules): Promise<{ ok: boolean; error?
   const roundTo = [1, 1000, 5000, 10000].includes(Number(input.roundTo)) ? Number(input.roundTo) : 5000;
   const buysForCash = input.buysForCash !== false;
   const cashPercent = Math.min(100, Math.max(1, Math.round(Number(input.cashPercent) || 90)));
-  await getStore().updateShop(shop.id, { rules: { ...(shop.rules.pricesAsOf ? { pricesAsOf: shop.rules.pricesAsOf } : {}), values, deductions, floorPercent, roundTo, buysForCash, cashPercent } });
+  await getStore().updateShop(shop.id, { rules: { ...(shop.rules.pricesAsOf ? { pricesAsOf: shop.rules.pricesAsOf } : {}), ...(shop.rules.sharedAt ? { sharedAt: shop.rules.sharedAt } : {}), values, deductions, floorPercent, roundTo, buysForCash, cashPercent } });
   revalidatePath("/vendor/rules");
   return { ok: true };
 }

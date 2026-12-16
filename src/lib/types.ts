@@ -54,6 +54,7 @@ export type QuoteSnapshot = {
   result: Extract<QuoteResult, { status: "ok" }>;
   photos?: number; // how many photos the customer added
   receipt?: { newImei: string | null; doneAt: string };
+  from?: { d: string; n: string }; // one-way tags of the sender's device and network, for the spam guard
 };
 
 export const quoteKind = (q: Pick<Quote, "snapshot">): QuoteKind => q.snapshot.kind ?? "swap";

@@ -8,6 +8,8 @@ import { isExpired, quoteKind, type DemandAsk, type Quote, type QuoteStatus } fr
 import { idLabel } from "@/lib/imei";
 import { requireShop } from "@/lib/vendor";
 import { setQuoteStatus } from "../actions";
+import { siteUrl } from "@/lib/site";
+import { GetStarted } from "./get-started";
 
 const LABEL: Record<QuoteStatus | "expired", string> = {
   sent: "Waiting",
@@ -177,7 +179,12 @@ function Demand({ asks }: { asks: DemandAsk[] }) {
 export default async function QuotesPage({ searchParams }: { searchParams: Promise<{ show?: string; imeiError?: string }> }) {
   const shop = await requireShop();
   const { show, imeiError } = await searchParams;
-  const [all, asks] = await Promise.all([getStore().listQuotes(shop.id), getStore().listDemand(shop.id)]);
+  const [all, asks, stock, base] = await Promise.all([
+    getStore().listQuotes(shop.id),
+    getStore().listDemand(shop.id),
+    getStore().listStock(shop.id, { includeSold: true }),
+    siteUrl(),
+  ]);
   const state = (q: Quote) => (isExpired(q) ? "expired" : q.status);
   const open = all.filter((q) => state(q) === "sent" || state(q) === "came_in");
   const list = show === "all" ? all : open;
@@ -187,6 +194,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
   return (
     <main className="px-5 pt-6">
       <h1 className="font-display text-2xl font-extrabold tracking-tight">Swap quotes</h1>
+      <GetStarted shop={shop} stockCount={stock.length} hasCustomers={all.length > 0 || asks.length > 0} link={`${base}/s/${shop.slug}`} />
       <div className="mt-4 grid grid-cols-3 gap-2">
         {[
           ["Open", String(open.length)],

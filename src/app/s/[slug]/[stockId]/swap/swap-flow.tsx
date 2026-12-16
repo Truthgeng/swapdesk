@@ -180,6 +180,8 @@ export function SwapFlow({
       const res = await createQuote({ shopSlug: shop.slug, stockId: item?.id ?? null, phone, customerName: name });
       if (!res.ok) {
         setError(res.error);
+        // The message sits above the bottom bar, so bring it into view.
+        requestAnimationFrame(() => document.getElementById("quote-error")?.scrollIntoView({ behavior: "smooth", block: "center" }));
         return;
       }
       // Photos go up one at a time after the quote exists. A failed upload doesn't lose the quote.
@@ -269,7 +271,7 @@ export function SwapFlow({
             className="mt-2 h-12 w-full rounded-2xl border border-line bg-card px-4 text-base outline-none focus:border-ink"
           />
           <p className="mt-3 text-xs text-muted">{localNotes(quote.notes, t, yourWord).join(" ")}</p>
-          {error && <p className="mt-3 rounded-2xl bg-warn-soft px-4 py-3 text-sm text-warn">{error}</p>}
+          {error && <p id="quote-error" role="alert" className="mt-3 rounded-2xl bg-warn-soft px-4 py-3 text-sm text-warn">{error}</p>}
         </section>
 
         <BottomBar>

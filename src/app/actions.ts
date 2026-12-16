@@ -1,12 +1,14 @@
 "use server";
 
-import { headers } from "next/headers";
+import { randomBytes } from "crypto";
+import { cookies, headers } from "next/headers";
 import { computeCashOffer, computeQuote, valueKey, type BodyCondition, type CustomerPhone, type ScreenCondition } from "@/lib/quote";
 import { getPhone } from "@/lib/phones";
 import { getStore } from "@/lib/store";
 import { quoteCode } from "@/lib/ids";
 import { checkDeviceId } from "@/lib/imei";
-import { photoToken } from "@/lib/auth";
+import { photoToken, senderTag } from "@/lib/auth";
+import { spamCheck } from "@/lib/spam";
 
 const SCREENS: ScreenCondition[] = ["perfect", "scratches", "cracked", "replaced"];
 const BODIES: BodyCondition[] = ["clean", "dents", "cracked_back"];
@@ -41,6 +43,18 @@ function cleanPhone(input: unknown): CustomerPhone | { error: string } | null {
   };
 }
 
+// Spam guard: see lib/spam.ts for the limits.
+async function sender() {
+  const jar = await cookies();
+  let device = jar.get("sd_dev")?.value ?? "";
+  if (!/^[a-f0-9]{32}$/.test(device)) {
+    device = randomBytes(16).toString("hex");
+    jar.set("sd_dev", device, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 365 * 86_400 });
+  }
+  const ip = ((await headers()).get("x-forwarded-for") ?? "local").split(",")[0].trim();
+  return { d: senderTag("device", device), n: senderTag("net", ip) };
+}
+
 export type CreateQuoteResult = { ok: true; id: string; uploadToken: string } | { ok: false; error: string };
 
 // stockId null means a cash offer: the shop buys the device outright.
@@ -65,6 +79,10 @@ export async function createQuote(input: {
 
   const result = item ? computeQuote(item.price, phone, shop.rules) : computeCashOffer(phone, shop.rules);
   if (result.status !== "ok") return { ok: false, error: result.reason };
+
+  const from = await sender();
+  const limited = spamCheck(await store.listQuotes(shop.id), from);
+  if (limited) return { ok: false, error: limited };
 
   const customerName = String(input.customerName ?? "").trim().slice(0, 60);
   const expiresAt = new Date(Date.now() + shop.quoteValidHours * 3_600_000).toISOString();
@@ -95,6 +113,7 @@ export async function createQuote(input: {
             : null,
           customerPhone: phone,
           result,
+          from,
         },
       });
       return { ok: true, id, uploadToken: photoToken(id) };
