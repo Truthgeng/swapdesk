@@ -10,7 +10,7 @@ import { LangToggle } from "@/components/lang-toggle";
 import { dict, localNotes, type Dict, type Lang } from "@/lib/i18n";
 import { checkDeviceId, idHint, idLabel } from "@/lib/imei";
 import { compareRows, phoneTitle } from "@/lib/compare";
-import { PHONES, biometricName, deviceWord, getPhone, groupOf, kindOf, storageLabel } from "@/lib/phones";
+import { biometricName, deviceWord, getPhone, groupOf, kindOf, modelsFor, storageLabel, type PhoneModel } from "@/lib/phones";
 import {
   computeCashOffer,
   computeQuote,
@@ -98,6 +98,8 @@ export function SwapFlow({
 }) {
   const router = useRouter();
   const t = dict(lang);
+  // Built-in models plus the ones this shop added itself.
+  const all = useMemo(() => modelsFor(rules.customModels), [rules.customModels]);
   const target = item ? getPhone(item.modelId) : undefined;
 
   // Only models and storage sizes this shop takes in swaps.
@@ -106,14 +108,14 @@ export function SwapFlow({
     for (const key of Object.keys(rules.values)) {
       if (!(rules.values[key] > 0)) continue;
       const [id, gb] = key.split(":");
-      if (!getPhone(id)) continue;
+      if (!all.some((m) => m.id === id)) continue;
       out.set(id, [...(out.get(id) ?? []), Number(gb)].sort((a, b) => a - b));
     }
     return out;
-  }, [rules.values]);
+  }, [all, rules.values]);
   // Start on the group that matches what they want, e.g. iPad for an iPad, and show that chip first.
-  const allGroups = useMemo(() => Array.from(new Set(PHONES.filter((p) => buyable.has(p.id)).map(groupOf))), [buyable]);
-  const sameKind = target && PHONES.find((p) => buyable.has(p.id) && kindOf(p) === kindOf(target));
+  const allGroups = useMemo(() => Array.from(new Set(all.filter((p) => buyable.has(p.id)).map(groupOf))), [all, buyable]);
+  const sameKind = target && all.find((p) => buyable.has(p.id) && kindOf(p) === kindOf(target));
   const startGroup = target && allGroups.includes(groupOf(target)) ? groupOf(target) : sameKind ? groupOf(sameKind) : allGroups[0];
   const brands = startGroup ? [startGroup, ...allGroups.filter((g) => g !== startGroup)] : allGroups;
 
@@ -395,7 +397,7 @@ export function SwapFlow({
               ))}
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              {PHONES.filter((p) => groupOf(p) === brand && buyable.has(p.id)).map((p) => (
+              {all.filter((p) => groupOf(p) === brand && buyable.has(p.id)).map((p) => (
                 <button
                   key={p.id}
                   type="button"
@@ -430,7 +432,7 @@ export function SwapFlow({
           </>
         )}
         {askOpen ? (
-          <AskPanel shop={shop} buyable={buyable} t={t} onClose={() => setAskOpen(false)} />
+          <AskPanel shop={shop} buyable={buyable} all={all} t={t} onClose={() => setAskOpen(false)} />
         ) : (
           <button type="button" onClick={() => setAskOpen(true)} className="mt-4 inline-block text-xs font-medium text-brand underline underline-offset-2">
             {t.notListed}
@@ -603,11 +605,13 @@ export function SwapFlow({
 function AskPanel({
   shop,
   buyable,
+  all,
   t,
   onClose,
 }: {
   shop: { slug: string; name: string; whatsapp: string };
   buyable: Map<string, number[]>;
+  all: PhoneModel[];
   t: Dict;
   onClose: () => void;
 }) {
@@ -619,7 +623,7 @@ function AskPanel({
   const [pending, start] = useTransition();
   const model = pick && pick !== "other" ? getPhone(pick) : undefined;
   // Every model and size the shop has no price for.
-  const unpriced = PHONES.filter((p) => p.storages.some((g) => !(buyable.get(p.id) ?? []).includes(g)));
+  const unpriced = all.filter((p) => p.storages.some((g) => !(buyable.get(p.id) ?? []).includes(g)));
   const groups = Array.from(new Set(unpriced.map(groupOf)));
   const sizes = model ? model.storages.filter((g) => !(buyable.get(model.id) ?? []).includes(g)) : [];
   const label = model ? `${model.name}${gb ? ` ${storageLabel(Number(gb))}` : ""}` : text.trim();

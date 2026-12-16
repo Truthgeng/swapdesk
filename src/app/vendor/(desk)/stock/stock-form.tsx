@@ -1,23 +1,26 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useRef, useState } from "react";
 import { Field, FormMessage, inputCls, Submit, useFormAction } from "@/components/form";
 import { PhoneArt } from "@/components/phone-art";
-import { GROUPS, PHONES, groupOf, storageLabel } from "@/lib/phones";
+import { groupOf, groupsFor, modelsFor, storageLabel, type PhoneModel } from "@/lib/phones";
 import { shrinkPhoto } from "@/lib/shrink";
 import { GRADE_LABELS, type Grade, type StockItem } from "@/lib/types";
 import { saveStock } from "../../actions";
 
-export function StockForm({ item }: { item?: StockItem }) {
+export function StockForm({ item, custom, startModel }: { item?: StockItem; custom?: PhoneModel[]; startModel?: string }) {
+  const all = modelsFor(custom);
+  const groups = groupsFor(all);
   const { state, onSubmit, pending } = useFormAction(saveStock);
-  const [modelId, setModelId] = useState(item?.modelId ?? "");
+  const [modelId, setModelId] = useState(item?.modelId ?? startModel ?? "");
   const [grade, setGrade] = useState<Grade>(item?.grade ?? "uk_used");
   const [colour, setColour] = useState(item?.colour ?? "");
   const [photoUrl, setPhotoUrl] = useState(item?.photoUrl ?? "");
   const [uploading, setUploading] = useState(false);
   const [photoError, setPhotoError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
-  const model = useMemo(() => PHONES.find((p) => p.id === modelId), [modelId]);
+  const model = all.find((p) => p.id === modelId);
 
   async function pickPhoto(file: File | undefined) {
     if (!file) return;
@@ -67,9 +70,9 @@ export function StockForm({ item }: { item?: StockItem }) {
       <Field label="Model">
         <select name="modelId" required value={modelId} onChange={(e) => setModelId(e.target.value)} className={inputCls}>
           <option value="">Choose…</option>
-          {GROUPS.map((b) => (
+          {groups.map((b) => (
             <optgroup key={b} label={b}>
-              {PHONES.filter((p) => groupOf(p) === b).map((p) => (
+              {all.filter((p) => groupOf(p) === b).map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
@@ -77,6 +80,9 @@ export function StockForm({ item }: { item?: StockItem }) {
             </optgroup>
           ))}
         </select>
+        <Link href="/vendor/models/new?from=stock" className="mt-1.5 inline-block text-xs font-semibold text-lime">
+          Not on the list? Add your own model
+        </Link>
       </Field>
       <Field label="Storage">
         <select name="storageGb" required defaultValue={item?.storageGb ?? ""} key={modelId} className={inputCls} disabled={!model}>

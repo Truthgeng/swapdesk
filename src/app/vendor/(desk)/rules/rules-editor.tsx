@@ -2,13 +2,15 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { inputCls } from "@/components/form";
-import { GROUPS, PHONES, groupOf, storageLabel } from "@/lib/phones";
+import { groupOf, groupsFor, modelsFor, storageLabel } from "@/lib/phones";
 import { DEDUCTION_KEYS, DEDUCTION_LABELS, cashSettings, formatNaira, valueKey, type Deduction, type SwapRules } from "@/lib/quote";
 import { saveRules } from "../../actions";
 
 const digits = (s: string) => s.replace(/[^\d]/g, "");
 
 export function RulesEditor({ initial, initialQuery = "" }: { initial: SwapRules; initialQuery?: string }) {
+  const all = useMemo(() => modelsFor(initial.customModels), [initial.customModels]);
+  const GROUPS = useMemo(() => groupsFor(all), [all]);
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(Object.entries(initial.values).map(([k, v]) => [k, String(v)])),
   );
@@ -27,13 +29,13 @@ export function RulesEditor({ initial, initialQuery = "" }: { initial: SwapRules
   const priced = Object.values(values).filter((v) => Number(v) > 0).length;
   const models = useMemo(
     () =>
-      PHONES.filter(
+      all.filter(
         (p) =>
           (brand === "All" || groupOf(p) === brand) &&
           p.name.toLowerCase().includes(query.toLowerCase()) &&
           (!onlyPriced || query !== "" || p.storages.some((gb) => Number(values[valueKey(p.id, gb)]) > 0)),
       ),
-    [brand, query, onlyPriced, values],
+    [all, brand, query, onlyPriced, values],
   );
 
   function touch() {

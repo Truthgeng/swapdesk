@@ -6,9 +6,10 @@ import { endSession, hashPin, newRecoveryCode, startSession, verifyPin, verifyRe
 import { DEMO_PIN, DEMO_SLUG } from "@/lib/demo";
 import { DEFAULT_RULES } from "@/lib/defaults";
 import { MARKET_PRICES_AS_OF, MARKET_VALUES, missingMarketValues } from "@/lib/market";
-import { normaliseWhatsapp, slugify } from "@/lib/ids";
-import { getPhone } from "@/lib/phones";
+import { normaliseWhatsapp, quoteCode, slugify } from "@/lib/ids";
+import { getPhone, shopHasModel } from "@/lib/phones";
 import { checkDeviceId } from "@/lib/imei";
+import { buildCustomModel, withCustomModel } from "@/lib/custom-models";
 import { DEDUCTION_KEYS, valueKey, type Deduction, type DeductionKey, type SwapRules } from "@/lib/quote";
 import { parseStockPhotoPath } from "@/lib/photos";
 import { getStore } from "@/lib/store";
@@ -151,11 +152,61 @@ export async function saveSettings(_: FormState, f: FormData): Promise<FormState
   return { ok: "Saved." };
 }
 
+// A model that isn't on the built-in list, added by the vendor for their own shop.
+export async function saveCustomModel(_: FormState, f: FormData): Promise<FormState> {
+  const shop = await requireShop();
+  if (shop.slug === DEMO_SLUG) return { error: "The sample shop can't add models. Make your own shop to try this." };
+  const built = buildCustomModel(
+    {
+      id: str(f, "id", 80) || undefined,
+      brand: str(f, "brand", 40),
+      name: str(f, "name", 60),
+      kind: str(f, "kind", 10),
+      storages: f.getAll("storages").map((v) => Number(v)),
+      year: str(f, "year", 6),
+      display: str(f, "display", 60),
+      chip: str(f, "chip", 60),
+      ramGb: str(f, "ramGb", 6),
+      mainCameraMp: str(f, "mainCameraMp", 6),
+      lenses: str(f, "lenses", 3),
+      battery: str(f, "battery", 8),
+      fiveG: str(f, "fiveG") === "on",
+      biometric: str(f, "biometric", 12),
+    },
+    { shopId: shop.id, existing: shop.rules.customModels ?? [], suffix: quoteCode(4).toLowerCase() },
+  );
+  if ("error" in built) return { error: built.error };
+  const customModels = withCustomModel(shop.rules.customModels, built.model);
+  await getStore().updateShop(shop.id, { rules: { ...shop.rules, customModels } });
+  revalidatePath("/vendor", "layout");
+  // Straight to pricing it, or back to the stock form with it picked.
+  const next = str(f, "next", 10);
+  if (next === "stock") redirect(`/vendor/stock/new?model=${encodeURIComponent(built.model.id)}`);
+  redirect(`/vendor/rules?q=${encodeURIComponent(built.model.name)}&added=1`);
+}
+
+// Takes a vendor's own model off their lists. It stays on the shop, hidden, so quotes
+// already sent with it still show its specs.
+export async function removeCustomModel(f: FormData) {
+  const shop = await requireShop();
+  const id = str(f, "id", 80);
+  const list = shop.rules.customModels ?? [];
+  if (!list.some((m) => m.id === id && !m.hidden)) redirect("/vendor/models");
+  const stock = await getStore().listStock(shop.id);
+  if (stock.some((it) => it.modelId === id)) redirect(`/vendor/models?inuse=${encodeURIComponent(id)}`);
+  const values = Object.fromEntries(Object.entries(shop.rules.values).filter(([k]) => !k.startsWith(`${id}:`)));
+  const customModels = list.map((m) => (m.id === id ? { ...m, hidden: true } : m));
+  await getStore().updateShop(shop.id, { rules: { ...shop.rules, values, customModels } });
+  revalidatePath("/vendor", "layout");
+  redirect("/vendor/models?removed=1");
+}
+
 const GRADES: Grade[] = ["new", "uk_used", "ng_used"];
 
 export async function saveStock(_: FormState, f: FormData): Promise<FormState> {
   const shop = await requireShop();
-  const model = getPhone(str(f, "modelId"));
+  const modelId = str(f, "modelId");
+  const model = shopHasModel(shop.rules.customModels, modelId) ? getPhone(modelId) : undefined;
   const storageGb = Number(str(f, "storageGb"));
   const grade = str(f, "grade") as Grade;
   const price = Math.round(Number(str(f, "price").replace(/[^\d]/g, "")));
@@ -248,7 +299,7 @@ export async function adjustPrices(_: FormState, f: FormData): Promise<FormState
   if (target !== "stock") {
     const values = Object.fromEntries(Object.entries(shop.rules.values).map(([k, v]) => [k, move(v)]));
     swaps = Object.keys(values).length;
-    await store.updateShop(shop.id, { rules: { ...shop.rules, values } });
+    await store.updateShop(shop.id, { rules: { ...shop.rules, values, movedAt: new Date().toISOString() } });
   }
   if (target !== "swap") {
     const stock = await store.listStock(shop.id);
@@ -265,7 +316,7 @@ export async function saveRules(input: SwapRules): Promise<{ ok: boolean; error?
   const values: Record<string, number> = {};
   for (const [key, v] of Object.entries(input.values ?? {})) {
     const [id, gb] = key.split(":");
-    const m = getPhone(id);
+    const m = shopHasModel(shop.rules.customModels, id) ? getPhone(id) : undefined;
     const n = Math.round(Number(v));
     if (m && m.storages.includes(Number(gb)) && n > 0 && n < 100_000_000) values[valueKey(id, Number(gb))] = n;
   }
@@ -281,7 +332,7 @@ export async function saveRules(input: SwapRules): Promise<{ ok: boolean; error?
   const roundTo = [1, 1000, 5000, 10000].includes(Number(input.roundTo)) ? Number(input.roundTo) : 5000;
   const buysForCash = input.buysForCash !== false;
   const cashPercent = Math.min(100, Math.max(1, Math.round(Number(input.cashPercent) || 90)));
-  const keep = { pricesAsOf: shop.rules.pricesAsOf, sharedAt: shop.rules.sharedAt, marketAsOf: shop.rules.marketAsOf };
+  const keep = { pricesAsOf: shop.rules.pricesAsOf, sharedAt: shop.rules.sharedAt, marketAsOf: shop.rules.marketAsOf, customModels: shop.rules.customModels, movedAt: shop.rules.movedAt };
   const kept = Object.fromEntries(Object.entries(keep).filter(([, v]) => v));
   const pricesCheckedAt = shop.rules.pricesCheckedAt ?? new Date().toISOString();
   await getStore().updateShop(shop.id, { rules: { ...kept, pricesCheckedAt, values, deductions, floorPercent, roundTo, buysForCash, cashPercent } });

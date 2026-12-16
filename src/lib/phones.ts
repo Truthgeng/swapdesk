@@ -10,7 +10,9 @@ export type PhoneModel = {
   kind?: DeviceKind; // phone when left out
   cameraLabel?: string; // shown in place of the MP figure, e.g. a MacBook webcam
   batteryWh?: number;
-  brand: "Apple" | "Samsung" | "Tecno" | "Infinix" | "Xiaomi" | "Google";
+  brand: string; // "Apple", "Samsung", "Tecno", "Infinix", "Xiaomi", "Google" for built-in models
+  custom?: boolean; // added by a vendor for their own shop
+  hidden?: boolean; // a vendor's model they removed: kept so old quotes still show it
   name: string;
   year: number;
   display: string; // size and panel
@@ -116,8 +118,34 @@ export const PHONES: PhoneModel[] = [
 
 const byId = new Map(PHONES.map((m) => [m.id, m]));
 
+// Models vendors added for their own shop. Their ids start with "x-" and are unique across
+// shops, so they can share one lookup. The server adds a shop's models whenever it reads
+// the shop; a page in the browser adds them from the rules it was given.
+const customById = new Map<string, PhoneModel>();
+export const CUSTOM_PREFIX = "x-";
+
+export function registerModels(models: PhoneModel[] | undefined) {
+  for (const m of models ?? []) if (m.id.startsWith(CUSTOM_PREFIX)) customById.set(m.id, { ...m, custom: true });
+}
+
 export function getPhone(id: string): PhoneModel | undefined {
-  return byId.get(id);
+  return byId.get(id) ?? customById.get(id);
+}
+
+// The built-in models plus one shop's own, for lists a vendor or customer picks from.
+export function modelsFor(custom: PhoneModel[] | undefined): PhoneModel[] {
+  registerModels(custom);
+  const own = (custom ?? []).filter((m) => !m.hidden);
+  return own.length ? [...PHONES, ...own.map((m) => ({ ...m, custom: true }))] : PHONES;
+}
+
+export function groupsFor(models: PhoneModel[]): string[] {
+  return Array.from(new Set(models.map(groupOf)));
+}
+
+// True when a shop may use this model: a built-in one, or one the shop added itself.
+export function shopHasModel(custom: PhoneModel[] | undefined, id: string): boolean {
+  return byId.has(id) || Boolean(custom?.some((m) => m.id === id && !m.hidden));
 }
 
 export const kindOf = (m: PhoneModel): DeviceKind => m.kind ?? "phone";
@@ -125,9 +153,10 @@ export const kindOf = (m: PhoneModel): DeviceKind => m.kind ?? "phone";
 // The groups customers and vendors pick from: phone makers, then iPad and MacBook.
 export function groupOf(m: PhoneModel): string {
   const k = kindOf(m);
-  if (k === "tablet") return "iPad";
-  if (k === "laptop") return "MacBook";
-  return m.brand === "Apple" ? "iPhone" : m.brand;
+  const apple = m.brand.toLowerCase() === "apple";
+  if (k === "tablet") return apple ? "iPad" : "Tablets";
+  if (k === "laptop") return apple ? "MacBook" : "Laptops";
+  return apple ? "iPhone" : m.brand;
 }
 
 export const GROUPS = Array.from(new Set(PHONES.map(groupOf)));
@@ -136,22 +165,26 @@ export const GROUPS = Array.from(new Set(PHONES.map(groupOf)));
 export function deviceWord(m: PhoneModel | undefined): string {
   if (!m) return "device";
   const k = kindOf(m);
-  return k === "tablet" ? "iPad" : k === "laptop" ? "MacBook" : "phone";
+  const apple = m.brand.toLowerCase() === "apple";
+  return k === "tablet" ? (apple ? "iPad" : "tablet") : k === "laptop" ? (apple ? "MacBook" : "laptop") : "phone";
 }
 
 export function biometricName(m: PhoneModel | undefined): string {
   if (!m) return "Face ID or fingerprint";
-  return m.biometric === "face" ? "Face ID" : m.biometric === "touch_id" ? "Touch ID" : "Fingerprint";
+  const apple = m.brand.toLowerCase() === "apple";
+  if (m.biometric === "face") return apple ? "Face ID" : "Face unlock";
+  return m.biometric === "touch_id" && apple ? "Touch ID" : "Fingerprint";
 }
 
 export function cameraText(m: PhoneModel): string {
   if (m.cameraLabel) return m.cameraLabel;
+  if (!m.mainCameraMp) return "Not listed";
   return `${m.mainCameraMp}MP${m.lenses > 1 ? `, ${m.lenses} lenses` : ""}`;
 }
 
 export function batteryText(m: PhoneModel): string {
   if (m.batteryWh) return `${m.batteryWh} Wh`;
-  return m.batteryMah ? `${m.batteryMah.toLocaleString("en-NG")} mAh` : "Not published";
+  return m.batteryMah ? `${m.batteryMah.toLocaleString("en-NG")} mAh` : m.custom ? "Not listed" : "Not published";
 }
 
 export function storageLabel(gb: number): string {

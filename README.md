@@ -32,7 +32,7 @@ The sample shop is made up, but its prices are real Nigerian market prices check
 - **next/og** for the WhatsApp and X preview image of each quote
 - Vendor PINs are hashed with scrypt; logins are signed, httpOnly cookies
 - The quote maths (`src/lib/quote.ts`) is pure TypeScript, shared by the live preview in the browser and the server that saves the quote, so the number the customer sees is the number that's stored. It has unit tests (`npm test`).
-- Specs for 70 phone, iPad and MacBook models popular in Nigeria live in `src/lib/phones.ts`
+- Specs for 70 phone, iPad and MacBook models popular in Nigeria live in `src/lib/phones.ts`. A vendor can add any other gadget for their own shop (`src/lib/custom-models.ts`); it is kept on the shop's rules, so no database change is needed.
 
 ```
 src/lib/quote.ts        quote maths (tested)

@@ -15,7 +15,7 @@ export default async function EditStockPage({ params }: { params: Promise<{ id: 
         ← Stock
       </Link>
       <h1 className="mb-5 mt-2 font-display text-2xl font-extrabold tracking-tight">Edit phone</h1>
-      <StockForm item={item} />
+      <StockForm item={item} custom={shop.rules.customModels} />
       <form action={deleteStock} className="mt-3">
         <input type="hidden" name="id" value={item.id} />
         <button className="w-full rounded-full py-3 text-sm font-semibold text-warn">Remove from stock</button>

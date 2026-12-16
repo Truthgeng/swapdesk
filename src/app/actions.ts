@@ -3,7 +3,8 @@
 import { randomBytes } from "crypto";
 import { cookies, headers } from "next/headers";
 import { computeCashOffer, computeQuote, valueKey, type BodyCondition, type CustomerPhone, type ScreenCondition } from "@/lib/quote";
-import { getPhone } from "@/lib/phones";
+import { getPhone, shopHasModel } from "@/lib/phones";
+import type { PhoneModel } from "@/lib/phones";
 import { getStore } from "@/lib/store";
 import { quoteCode } from "@/lib/ids";
 import { checkDeviceId } from "@/lib/imei";
@@ -13,10 +14,11 @@ import { spamCheck } from "@/lib/spam";
 const SCREENS: ScreenCondition[] = ["perfect", "scratches", "cracked", "replaced"];
 const BODIES: BodyCondition[] = ["clean", "dents", "cracked_back"];
 
-function cleanPhone(input: unknown): CustomerPhone | { error: string } | null {
+function cleanPhone(input: unknown, custom: PhoneModel[] | undefined): CustomerPhone | { error: string } | null {
   if (!input || typeof input !== "object") return null;
   const p = input as Record<string, unknown>;
-  const model = typeof p.modelId === "string" ? getPhone(p.modelId) : undefined;
+  // Only built-in models and the ones this shop added itself.
+  const model = typeof p.modelId === "string" && shopHasModel(custom, p.modelId) ? getPhone(p.modelId) : undefined;
   if (!model) return null;
   const storageGb = Number(p.storageGb);
   if (!model.storages.includes(storageGb)) return null;
@@ -73,7 +75,7 @@ export async function createQuote(input: {
     if (item.status !== "available") return { ok: false, error: "Sorry, that one has just been sold. Pick another one." };
   }
 
-  const phone = cleanPhone(input.phone);
+  const phone = cleanPhone(input.phone, shop.rules.customModels);
   if (!phone) return { ok: false, error: "Some of your details are missing. Check the form and try again." };
   if ("error" in phone) return { ok: false, error: phone.error };
 
@@ -143,7 +145,8 @@ export async function recordDemand(input: {
 
   const shop = await getStore().getShopBySlug(String(input.shopSlug));
   if (!shop) return { ok: false, error: "This shop no longer exists." };
-  const model = input.modelId ? getPhone(String(input.modelId)) : undefined;
+  const askedId = input.modelId ? String(input.modelId) : "";
+  const model = askedId && shopHasModel(shop.rules.customModels, askedId) ? getPhone(askedId) : undefined;
   const storage = model && model.storages.includes(Number(input.storageGb)) ? Number(input.storageGb) : null;
   const text = String(input.text ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
   if (!model && text.length < 2) return { ok: false, error: "Tell us the model." };

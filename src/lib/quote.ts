@@ -71,6 +71,8 @@ export type SwapRules = {
   sharedAt?: string; // when the vendor first copied their link or opened the poster (first-run checklist)
   marketAsOf?: string; // the set of starting market prices the shop was filled with, if any
   pricesCheckedAt?: string; // when the vendor first saved their swap prices
+  customModels?: PhoneModel[];
+  movedAt?: string; // last time every price was moved by a percent // models the vendor added that aren't in the built-in list
 };
 
 export const cashSettings = (rules: SwapRules) => ({

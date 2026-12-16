@@ -142,7 +142,7 @@ function Week({ quotes }: { quotes: Quote[] }) {
 // Models customers wanted to bring in that the shop has no price for, most asked first.
 function Demand({ asks }: { asks: DemandAsk[] }) {
   const since = daysAgo(30);
-  const counts = new Map<string, { label: string; n: number; last: string; modelName: string }>();
+  const counts = new Map<string, { label: string; n: number; last: string; modelName: string; listed: boolean }>();
   for (const a of asks) {
     if (new Date(a.createdAt).getTime() < since) continue;
     const m = a.modelId ? getPhone(a.modelId) : undefined;
@@ -150,14 +150,14 @@ function Demand({ asks }: { asks: DemandAsk[] }) {
     const key = label.toLowerCase();
     const c = counts.get(key);
     if (c) c.n++;
-    else counts.set(key, { label, n: 1, last: a.createdAt, modelName: m?.name ?? a.text });
+    else counts.set(key, { label, n: 1, last: a.createdAt, modelName: m?.name ?? a.text, listed: Boolean(m) });
   }
   const top = [...counts.values()].sort((a, b) => b.n - a.n || b.last.localeCompare(a.last)).slice(0, 8);
   if (top.length === 0) return null;
   return (
     <section className="mt-8">
       <h2 className="font-display text-lg font-bold">Customers asked about</h2>
-      <p className="text-xs text-muted">Models people wanted to bring in this month that you have no price for.</p>
+      <p className="text-xs text-muted">Models people wanted to bring in this month that you have no price for. One that isn&apos;t on the list can be added as your own model.</p>
       <ul className="mt-3 divide-y divide-line overflow-hidden rounded-3xl glass">
         {top.map((c) => (
           <li key={c.label} className="flex items-center gap-3 px-4 py-3 text-sm">
@@ -166,9 +166,16 @@ function Demand({ asks }: { asks: DemandAsk[] }) {
               <div className="truncate font-medium">{c.label}</div>
               <div className="text-xs text-muted">Last asked {ago(c.last)}</div>
             </div>
-            <Link href={`/vendor/rules?q=${encodeURIComponent(c.modelName)}`} className="shrink-0 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold">
-              Add price
-            </Link>
+            {c.listed ? (
+              <Link href={`/vendor/rules?q=${encodeURIComponent(c.modelName)}`} className="shrink-0 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold">
+                Add price
+              </Link>
+            ) : (
+              // Typed in by the customer: not on the list, so add it as the shop's own model first.
+              <Link href={`/vendor/models/new?name=${encodeURIComponent(c.modelName)}`} className="shrink-0 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold">
+                Add model
+              </Link>
+            )}
           </li>
         ))}
       </ul>

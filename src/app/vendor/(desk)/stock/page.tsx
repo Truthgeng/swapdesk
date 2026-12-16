@@ -26,7 +26,12 @@ export default async function StockPage() {
           + Add item
         </Link>
       </div>
-      <p className="mt-1 text-sm text-muted">{available.length} on your shop page. Tap Share to post an item to your WhatsApp status.</p>
+      <p className="mt-1 text-sm text-muted">
+        {available.length} on your shop page. Tap Share to post an item to your WhatsApp status.{" "}
+        <Link href="/vendor/models" className="font-semibold text-lime">
+          Gadget not on the list? Add your own model
+        </Link>
+      </p>
       {available.length > 0 && (
         <div className="mt-3">
           <PriceMover showTarget={false} defaultTarget="stock" />
