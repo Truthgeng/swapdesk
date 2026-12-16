@@ -1,20 +1,20 @@
-# SwapDesk: the swap desk for the gadget vendor on Instagram
+# SwapDesk: swap quotes for every gadget seller
 
 Zura Hack Beta Edition, Fintech and payments track. All code was written during the hackathon, starting Dec 12, 2026 (WAT).
 
 ## The problem
 
-Most gadget upgrades in Nigeria are swaps. You bring your old iPhone 11, add money, and leave with an iPhone 13. The deal starts in a vendor's Instagram or WhatsApp DMs, and it goes like this:
+Most gadget upgrades in Nigeria are swaps. You bring your old iPhone 11, add money, and leave with an iPhone 13. The deal starts in a vendor's DMs, on a phone call or at a stall in a market like Computer Village, and it goes like this:
 
 - "How much to swap my 11 for the 13?"
-- "Send pictures. What's the battery health? Any fault? iCloud off?"
+- "Send pictures, or bring it make I see. What's the battery health? Any fault? iCloud off?"
 - Hours of back and forth, a rough number, then a different number at the shop.
 
-Vendors answer the same questions all day. Customers travel without knowing what they'll pay. Trade-in tools like this exist for big stores with websites, but nothing is made for the one-person gadget shop that sells from a bio link.
+Vendors answer the same questions all day. Customers travel without knowing what they'll pay. Trade-in tools like this exist for big stores with websites, but nothing is made for the everyday gadget seller: the walk-in shop, the market stall, or the seller on Instagram, WhatsApp, X, TikTok or Jiji.
 
 ## What SwapDesk does
 
-Each vendor gets one link. A customer:
+Each seller gets one swap link to put in their bio or status, on their website, or on the QR poster at the counter, so it works for shops with no online presence too. A customer:
 
 1. Picks a phone, iPad or MacBook from the vendor's stock, with specs, condition (brand new, UK used, Naija used), battery health and price.
 2. Answers 8 tap-only questions about their own device, and can add its IMEI or serial number and up to 3 photos.

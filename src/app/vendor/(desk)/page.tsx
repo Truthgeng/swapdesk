@@ -212,7 +212,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
 
       {list.length === 0 ? (
         <div className="mt-4 rounded-3xl border border-dashed border-line p-8 text-center text-sm text-muted">
-          {show === "all" ? "No quotes yet." : "No open quotes."} Share your shop link in your bio and on your WhatsApp status:
+          {show === "all" ? "No quotes yet." : "No open quotes."} Share your shop link in your bio and status, or print the QR poster for your counter:
           <div className="mt-2 break-all font-semibold text-ink">/s/{shop.slug}</div>
         </div>
       ) : (

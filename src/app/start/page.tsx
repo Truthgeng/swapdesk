@@ -14,7 +14,7 @@ export default function StartPage() {
       </Link>
       <h1 className="mt-10 font-display text-3xl font-extrabold leading-tight tracking-tight">Set up your swap desk</h1>
       <p className="mt-2 text-sm text-muted">
-        Takes two minutes. You get one link for your bio, and customers send you quotes on WhatsApp.
+        Takes two minutes. You get one swap link for your shop, stall or online page, and customers send you quotes on WhatsApp.
       </p>
       <StartForm />
     </main>

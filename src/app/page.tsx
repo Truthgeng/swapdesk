@@ -28,14 +28,14 @@ export default async function Home() {
           <div className="rise">
             <p className="glass inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium text-muted">
               <span className="size-1.5 rounded-full bg-lime" />
-              For gadget vendors on Instagram and WhatsApp
+              For every gadget seller, online or on the street
             </p>
             <h1 className="mt-5 font-display text-[2.85rem] font-extrabold leading-[0.98] tracking-[-0.035em] sm:text-6xl lg:text-[4.6rem]">
               Swap prices without the back and forth.
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              Put one link in your bio. Customers pick a phone, iPad or MacBook from your stock, enter their own, and get your swap top-up in naira, worked out with
-              your own rules. The quote lands in your WhatsApp.
+              Your shop, your market stall or your online page gets one swap link. Customers pick a phone, iPad or MacBook from your stock, enter their own, and get
+              your swap top-up in naira, worked out with your own rules. The quote lands in your WhatsApp.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href={`/s/${DEMO_SLUG}`} className="lime-glow flex h-14 items-center justify-center rounded-2xl bg-lime px-7 font-semibold text-night transition active:scale-[0.98]">
@@ -153,7 +153,7 @@ export default async function Home() {
           <div className="glass relative overflow-hidden rounded-[2rem] px-6 py-12 text-center sm:px-12">
             <div className="pointer-events-none absolute -bottom-32 left-1/2 size-96 -translate-x-1/2 rounded-full bg-lime/15 blur-3xl" />
             <h2 className="relative mx-auto max-w-3xl font-display text-3xl font-extrabold tracking-tight sm:text-5xl">Your swap desk, open all night.</h2>
-            <p className="relative mx-auto mt-3 max-w-md text-muted">Set your prices tonight and put the link in your bio.</p>
+            <p className="relative mx-auto mt-3 max-w-md text-muted">Set your prices tonight. Put the link in your bio and status, and the QR poster on your counter.</p>
             <div className="relative mt-7 flex flex-col justify-center gap-3 sm:flex-row">
               <Link href="/start" className="lime-glow flex h-14 items-center justify-center rounded-2xl bg-lime px-7 font-semibold text-night">Set up your shop</Link>
               <Link href={`/s/${DEMO_SLUG}`} className="flex h-14 items-center justify-center rounded-2xl border border-line px-7 font-semibold">Try the demo shop</Link>

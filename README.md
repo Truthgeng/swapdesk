@@ -1,10 +1,10 @@
 # SwapDesk
 
-**The swap desk for the gadget vendor on Instagram.**
+**Swap quotes for every gadget seller, from Computer Village stalls to Instagram shops.**
 
-In Nigeria, most phone upgrades are swaps: you bring your old phone, add money, and leave with a newer one. Today that happens in DMs. The customer sends photos, waits for "how much is your own?", the vendor guesses, the price changes at the shop, and both sides waste a trip.
+In Nigeria, most phone upgrades are swaps: you bring your old phone, add money, and leave with a newer one. Today that happens in DMs, on calls and across the counter. The customer sends photos, waits for "how much is your own?", the vendor guesses, the price changes at the shop, and both sides waste a trip.
 
-SwapDesk gives each vendor one link for their bio:
+SwapDesk gives any gadget seller one swap link: a walk-in shop, a market stall like Computer Village, or a seller on Instagram, WhatsApp, X, TikTok, Jiji or their own website. They share it in their bio or status, or as the QR poster on the counter:
 
 1. The customer sees the phones, iPads and MacBooks in stock, with specs and price, in English or Pidgin.
 2. They pick one and answer 8 quick questions about their own phone (model, storage, battery health, screen, body, Face ID or fingerprint, iCloud or Google account, past repairs, box).
