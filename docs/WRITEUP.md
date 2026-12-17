@@ -65,3 +65,5 @@ Every real shop sets its own prices. These are only the starting figures for the
 ## Tools and credits
 
 Next.js, React, Tailwind CSS, Supabase (supabase-js), Vitest, Vercel, Playwright for screen tests, Inter and Bricolage Grotesque fonts (SIL Open Font License), qrcode for QR codes. Written with help from Claude Code.
+
+Demo video: animated in code with HyperFrames (HTML rendered to video). Sound effects are from Pixabay under the Pixabay Content License. The music is Ignition, Truth's own track.

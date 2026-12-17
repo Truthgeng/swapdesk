@@ -77,3 +77,4 @@ Built during Zura Hack Beta Edition (December 2026), from an empty repo.
 - [Next.js](https://nextjs.org), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com), [Supabase](https://supabase.com), [Vitest](https://vitest.dev), hosted on [Vercel](https://vercel.com)
 - Fonts: [Inter](https://rsms.me/inter/) and [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque), both under the SIL Open Font License
 - Written with help from [Claude Code](https://claude.com/claude-code)
+- Demo video: animated with [HyperFrames](https://hyperframes.dev), sound effects from [Pixabay](https://pixabay.com) under the Pixabay Content License, and music from Ignition, the maker's own track
